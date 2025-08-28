@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+        <title>仪表盘 - 永续合约预测系统</title>
+
+        <!-- CSS框架 -->
+        <link href="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+        <!-- Chart.js 图表库 -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!-- CryptoJS 加密库 -->
+        <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.1.1/crypto-js.min.js"></script>
+
+        <!-- 添加favicon -->
+        <link rel="icon" type="image/x-icon"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+
+        <!-- 共享样式文件 -->
+        <link rel="stylesheet" href="../styles.css">
+
+        <!-- 扫描特效样式 -->
+        <link rel="stylesheet" href="scan-effect.css">
+        <!-- 增强版扫描特效样式 -->
+        <link rel="stylesheet" href="scan-effect-enhanced.css">
+        <!-- 底部工具栏定位修复 -->
+        <link rel="stylesheet" href="bottom-toolbar-fix.css">
+
+        <!-- 增强版霓虹发光效果样式 -->
+        <link rel="stylesheet" href="enhanced-glow-effects.css">
+
+        <!-- 内联样式 -->
+        <style>
+            /* 页面特定样式 */
+
+
+            @keyframes float {
+
+                0%,
+                100% {
+                    transform: translateY(0px);
+                }
+
+                50% {
+                    transform: translateY(-3px);
+                }
+            }
+
+            .navbar-main-title {
+                animation: breathe 6s ease-in-out infinite, float 4s ease-in-out infinite;
+            }
+
+            /* 移动端适配 */
+            @media (max-width: 768px) {
+                .navbar-container {
+                    padding: 0 15px;
+                    min-height: 60px;
+                }
+
+                .navbar-main-title {
+                    font-size: 28px;
+                    letter-spacing: 0.5px;
+                    line-height: 1.1;
+                }
+            }
+
+            /* 超小屏幕适配 */
+            @media (max-width: 480px) {
+                .navbar-container {
+                    padding: 0 10px;
+                    min-height: 50px;
+                }
+
+                .navbar-main-title {
+                    font-size: 24px;
+                    letter-spacing: 0.3px;
+                    line-height: 1.1;
+                }
+            }
+
+            /* 内容区域样式 */
+            .content-section {
+                padding: 20px 0;
+                text-align: center;
+            }
+
+            .welcome-message {
+                background: rgba(0, 243, 255, 0.05);
+                border: 1px solid rgba(0, 243, 255, 0.2);
+                border-radius: 12px;
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+
+            .welcome-message p {
+                color: #00f3ff;
+                font-size: 18px;
+                font-weight: 500;
+                margin: 0;
+                text-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+            }
+
+            /* 调整页面容器上边距，为导航栏留出空间 */
+            .page-container {
+                margin-top: 10px;
+            }
+
+            /* 修复边框缺角问题 - 确保所有边框都是正常的直角 */
+            .tech-panel {
+                border: 1px solid var(--tech-panel-border) !important;
+                border-radius: 16px !important;
+                box-shadow: 0 0 20px rgba(0, 243, 255, 0.3), inset 0 0 15px rgba(0, 243, 255, 0.2) !important;
+                backdrop-filter: blur(10px);
+                margin-bottom: 1rem;
+            }
+
+            /* 修复按钮边框 */
+            .tech-btn {
+                border: 2px solid var(--tech-blue) !important;
+                border-radius: 12px !important;
+            }
+
+            /* 修复表单输入框边框 */
+            .form-input {
+                border: 1px solid var(--tech-blue) !important;
+                border-radius: 8px !important;
+            }
+
+            /* 修复预测卡片边框 */
+            .prediction-card {
+                border: 1px solid rgba(0, 243, 255, 0.3) !important;
+                border-radius: 12px !important;
+            }
+
+            /* 修复指标卡片边框 */
+            .indicator-card {
+                border: 1px solid rgba(0, 243, 255, 0.3) !important;
+                border-radius: 12px !important;
+            }
+
+            /* 修复交易信号按钮边框 */
+            .signal-btn {
+                border: 1px solid rgba(0, 243, 255, 0.3) !important;
+                border-radius: 8px !important;
+            }
+
+            /* 修复控制面板边框 */
+            .control-panel {
+                border: 1px solid rgba(0, 243, 255, 0.3) !important;
+                border-radius: 12px !important;
+            }
+
+            /* 修复底部工具栏边框和定位 */
+            .bottom-toolbar {
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                background: rgba(0, 0, 0, 0.9) !important;
+                border-top: 1px solid rgba(0, 243, 255, 0.3) !important;
+                z-index: 1000 !important;
+                backdrop-filter: blur(10px);
+            }
+
+            /* 确保底部工具栏容器样式正确 */
+            .bottom-toolbar-container {
+                display: flex !important;
+                justify-content: space-around !important;
+                align-items: center !important;
+                padding: 0.5rem !important;
+            }
+
+            /* 确保底部工具栏项目样式正确 */
+            .bottom-toolbar-item {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                gap: 0.25rem !important;
+                padding: 0.5rem !important;
+                cursor: pointer !important;
+                transition: all 0.3s ease !important;
+                border-radius: 8px !important;
+                min-width: 60px !important;
+            }
+
+            .bottom-toolbar-item:hover {
+                background: rgba(0, 243, 255, 0.1) !important;
+                transform: translateY(-2px) !important;
+            }
+
+            .bottom-toolbar-item.active {
+                background: rgba(0, 243, 255, 0.2) !important;
+                color: var(--tech-blue) !important;
+            }
+
+            .bottom-toolbar-icon {
+                font-size: 1.2rem !important;
+                color: var(--tech-text-secondary) !important;
+            }
+
+            .bottom-toolbar-item:hover .bottom-toolbar-icon,
+            .bottom-toolbar-item.active .bottom-toolbar-icon {
+                color: var(--tech-blue) !important;
+            }
+
+            .bottom-toolbar-label {
+                font-size: 0.7rem !important;
+                color: var(--tech-text-secondary) !important;
+                text-align: center !important;
+            }
+
+            .bottom-toolbar-item:hover .bottom-toolbar-label,
+            .bottom-toolbar-item.active .bottom-toolbar-label {
+                color: var(--tech-blue) !important;
+            }
+
+            /* 为页面内容添加底部padding，避免被底部工具栏遮挡 */
+            .page-container {
+                padding-bottom: 5rem !important;
+            }
+
+            .container {
+                padding-bottom: 5rem !important;
+            }
+
+
+
+
+
+            /* 图表容器样式 */
+            .chart-container {
+                height: 300px;
+                width: 100%;
+                position: relative;
+                background: rgba(0, 0, 0, 0.3);
+                border-radius: 8px;
+                overflow: visible !important;
+                /* 改为visible让扫描特效显示在最外层 */
+                min-height: 300px;
+                min-width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                /* 强制显示图表 */
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+
+            /* 确保图表容器内的canvas正确显示 */
+            .chart-container canvas {
+                max-width: 100% !important;
+                max-height: 100% !important;
+                width: 100% !important;
+                height: 100% !important;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+
+            /* 连接指示器样式 */
+            .connection-indicator {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                display: inline-block;
+                margin-right: 5px;
+                animation: pulse 2s infinite;
+            }
+
+            .connection-indicator.connected {
+                background-color: var(--tech-success);
+                box-shadow: 0 0 10px var(--tech-success);
+            }
+
+            .connection-indicator.connecting {
+                background-color: var(--tech-warning);
+                box-shadow: 0 0 10px var(--tech-warning);
+            }
+
+            .connection-indicator.disconnected {
+                background-color: var(--tech-danger);
+                box-shadow: 0 0 10px var(--tech-danger);
+            }
+
+            @keyframes pulse {
+                0% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+
+                50% {
+                    opacity: 0.7;
+                    transform: scale(1.1);
+                }
+
+                100% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+
+            /* 价格脉冲效果 */
+            .pulse {
+                animation: pricePulse 2s ease-in-out infinite;
+            }
+
+            @keyframes pricePulse {
+
+                0%,
+                100% {
+                    opacity: 1;
+                }
+
+                50% {
+                    opacity: 0.8;
+                }
+            }
+
+            /* 通知动画 */
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <!-- 顶部导航栏 -->
+        <div class="header-section">
+            <h1>永续合约预测系统 - 仪表盘</h1>
+            <p>AI智能预测 · 实时数据分析 · 专业交易工具</p>
+        </div>
+
+        <div class="page-container">
+            <div class="container">
+                <!-- 页面内容区域 -->
+                <div id="mainContent">
+                    <!-- 融合价格和状态显示 -->
+                    <div class="tech-panel glow" style="margin-bottom: 0.3rem;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem;">
+                            <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+                                <div class="tech-font" style="color: var(--tech-blue); font-size: 0.8rem;">
+                                    <i class="fas fa-bitcoin" id="primaryCoinIcon"></i> <span
+                                        id="primaryCoinName">BTC</span>: <span id="primaryCoinPrice"
+                                        class="pulse">$115,000</span>
+                                    <span id="primaryCoinChange" style="color: var(--tech-success);">↗ 2.3%</span>
+                                </div>
+                                <div class="tech-font" style="color: var(--tech-blue); font-size: 0.8rem;">
+                                    <i class="fab fa-ethereum" id="secondaryCoinIcon"></i> <span
+                                        id="secondaryCoinName">ETH</span>: <span id="secondaryCoinPrice"
+                                        class="pulse">$6,800</span>
+                                    <span id="secondaryCoinChange" style="color: var(--tech-danger);">↘ 1.8%</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.3rem;">
+                                <div class="tech-font" style="color: var(--tech-text-secondary); font-size: 0.7rem;">
+                                    <i class="fas fa-clock"></i> <span id="currentTime"></span>
+                                </div>
+                                <div id="priceStatus" class="tech-font"
+                                    style="color: var(--tech-success); font-size: 0.7rem;">
+                                    <i class="fas fa-wifi"></i> 连接中...
+                                </div>
+                                <button id="refreshPricesBtn" class="tech-btn"
+                                    style="padding: 0.2rem 0.4rem; font-size: 0.7rem; min-height: auto;" title="刷新价格">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- 融合连接状态 -->
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; padding: 0.3rem 0.5rem; border-top: 1px solid rgba(0, 243, 255, 0.2);">
+                            <div style="display: flex; align-items: center; gap: 0.3rem;">
+                                <span class="connection-indicator connecting"></span>
+                                <span id="connectionStatus" style="font-size: 0.7rem;">📡 <span
+                                        id="statusText">连接中...</span></span>
+                            </div>
+                            <div style="display: flex; gap: 0.2rem;">
+                                <button id="reconnectBtn" class="tech-btn"
+                                    style="padding: 0.2rem 0.4rem; font-size: 0.65rem; min-height: auto;" title="手动重连">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                                <button id="testErrorBtn" class="tech-btn"
+                                    style="padding: 0.2rem 0.4rem; font-size: 0.65rem; min-height: auto; background: var(--tech-danger);"
+                                    title="测试连接错误显示">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 图表区域 -->
+                    <div class="tech-panel">
+                        <div class="chart-title">
+                            <i class="fas fa-chart-line"></i> 实时交易图表
+                            <div style="float: right; display: flex; gap: 0.2rem;">
+                                <button id="debugChartBtn" class="tech-btn"
+                                    style="padding: 0.2rem 0.4rem; font-size: 0.7rem; min-height: auto; background: var(--tech-warning);"
+                                    title="调试图表">
+                                    <i class="fas fa-bug"></i> 调试
+                                </button>
+                                <button id="refreshChartBtn" class="tech-btn"
+                                    style="padding: 0.2rem 0.4rem; font-size: 0.7rem; min-height: auto;" title="刷新图表">
+                                    <i class="fas fa-sync-alt"></i> 刷新图表
+                                </button>
+                            </div>
+                        </div>
+                        <!-- 图表状态显示 -->
+                        <div id="chartStatus"
+                            style="padding: 0.5rem; background: rgba(0,0,0,0.2); border-radius: 4px; margin-bottom: 0.5rem; font-size: 0.7rem; color: var(--tech-text-secondary);">
+                            <i class="fas fa-info-circle"></i> 图表状态: 初始化中...
+                        </div>
+                        <div id="chartContainer" class="chart-container"></div>
+                    </div>
+
+                    <!-- 融合控制面板 -->
+                    <div class="control-panel">
+                        <div style="display: flex; gap: 0.4rem; margin-bottom: 0.4rem;">
+                            <div style="flex: 2;">
+                                <label class="control-label tech-font"
+                                    style="font-size: 0.75rem; margin-bottom: 0.2rem;">交易对</label>
+                                <select id="symbolSelector" class="form-input tech-font"
+                                    style="font-size: 0.75rem; padding: 0.4rem;">
+                                    <option value="BTCUSDT">BTC/USDT</option>
+                                    <option value="ETHUSDT">ETH/USDT</option>
+                                    <option value="BNBUSDT">BNB/USDT</option>
+                                    <option value="SOLUSDT">SOL/USDT</option>
+                                    <option value="XRPUSDT">XRP/USDT</option>
+                                    <option value="ADAUSDT">ADA/USDT</option>
+                                    <option value="DOGEUSDT">DOGE/USDT</option>
+                                    <option value="DOTUSDT">DOT/USDT</option>
+                                    <option value="LINKUSDT">LINK/USDT</option>
+                                    <option value="MATICUSDT">MATIC/USDT</option>
+                                </select>
+                            </div>
+                            <div style="flex: 1;">
+                                <label class="control-label tech-font"
+                                    style="font-size: 0.75rem; margin-bottom: 0.2rem;">周期</label>
+                                <select id="timeframeSelector" class="form-input tech-font"
+                                    style="font-size: 0.75rem; padding: 0.4rem;">
+                                    <option value="1m">1分钟</option>
+                                    <option value="5m">5分钟</option>
+                                    <option value="15m">15分钟</option>
+                                    <option value="1h">1小时</option>
+                                    <option value="4h">4小时</option>
+                                    <option value="1d">1天</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.4rem;">
+                            <button id="predictBtn" class="tech-btn tech-font"
+                                style="flex: 1; font-size: 0.75rem; padding: 0.6rem;">
+                                <i class="fas fa-brain"></i> AI预测
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 多时间粒度预测面板 -->
+                    <div class="tech-panel glow">
+                        <div class="chart-title">
+                            <i class="fas fa-clock"></i> 多时间粒度预测
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem;">
+                            <div class="prediction-card" data-timeframe="1m"
+                                style="padding: 0.75rem; min-height: 80px;">
+                                <div class="prediction-header tech-font"
+                                    style="font-size: 0.8rem; margin-bottom: 0.25rem;">
+                                    1分钟</div>
+                                <div class="prediction-direction" id="pred1m"
+                                    style="font-size: 1.5rem; margin-bottom: 0.25rem;">↗</div>
+                                <div class="prediction-probability" id="prob1m"
+                                    style="font-size: 1rem; font-weight: bold;">
+                                    85%</div>
+                                <div class="prediction-confidence" id="conf1m"
+                                    style="font-size: 0.7rem; color: var(--tech-text-secondary);">高置信度</div>
+                            </div>
+                            <div class="prediction-card" data-timeframe="5m"
+                                style="padding: 0.75rem; min-height: 80px;">
+                                <div class="prediction-header tech-font"
+                                    style="font-size: 0.8rem; margin-bottom: 0.25rem;">
+                                    5分钟</div>
+                                <div class="prediction-direction" id="pred5m"
+                                    style="font-size: 1.5rem; margin-bottom: 0.25rem;">↘</div>
+                                <div class="prediction-probability" id="prob5m"
+                                    style="font-size: 1rem; font-weight: bold;">
+                                    72%</div>
+                                <div class="prediction-confidence" id="conf5m"
+                                    style="font-size: 0.7rem; color: var(--tech-text-secondary);">中置信度</div>
+                            </div>
+                            <div class="prediction-card" data-timeframe="15m"
+                                style="padding: 0.75rem; min-height: 80px;">
+                                <div class="prediction-header tech-font"
+                                    style="font-size: 0.8rem; margin-bottom: 0.25rem;">
+                                    15分钟</div>
+                                <div class="prediction-direction" id="pred15m"
+                                    style="font-size: 1.5rem; margin-bottom: 0.25rem;">↗</div>
+                                <div class="prediction-probability" id="prob15m"
+                                    style="font-size: 1rem; font-weight: bold;">65%</div>
+                                <div class="prediction-confidence" id="conf15m"
+                                    style="font-size: 0.7rem; color: var(--tech-text-secondary);">中置信度</div>
+                            </div>
+                            <div class="prediction-card" data-timeframe="1h"
+                                style="padding: 0.75rem; min-height: 80px;">
+                                <div class="prediction-header tech-font"
+                                    style="font-size: 0.8rem; margin-bottom: 0.25rem;">
+                                    1小时</div>
+                                <div class="prediction-direction" id="pred1h"
+                                    style="font-size: 1.5rem; margin-bottom: 0.25rem;">↗</div>
+                                <div class="prediction-probability" id="prob1h"
+                                    style="font-size: 1rem; font-weight: bold;">
+                                    78%</div>
+                                <div class="prediction-confidence" id="conf1h"
+                                    style="font-size: 0.7rem; color: var(--tech-text-secondary);">高置信度</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 专业永续合约指标 -->
+                    <div class="tech-panel glow">
+                        <div class="chart-title">
+                            <i class="fas fa-chart-area"></i> 专业指标
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem;">
+                            <div class="indicator-card" style="padding: 0.75rem; min-height: 80px;">
+                                <div class="indicator-header tech-font"
+                                    style="font-size: 0.8rem; margin-bottom: 0.25rem;">
+                                    <i class="fas fa-percentage"></i> 资金费率
+                                </div>
+                                <div class="indicator-value" id="fundingRate"
+                                    style="font-size: 1rem; font-weight: bold;">
+                                    0.0125%</div>
+                                <div class="indicator-status" id="fundingStatus"
+                                    style="font-size: 0.7rem; color: var(--tech-text-secondary);">正常</div>
+                            </div>
+                            <div class="indicator-card" style="padding: 0.75rem; min-height: 80px;">
+                                <div class="indicator-header tech-font"
+                                    style="font-size: 0.8rem; margin-bottom: 0.25rem;">
+                                    <i class="fas fa-chart-line"></i> 持仓量
+                                </div>
+                                <div class="indicator-value" id="openInterest"
+                                    style="font-size: 1rem; font-weight: bold;">
+                                    $2.3B</div>
+                                <div class="indicator-status" id="oiStatus"
+                                    style="font-size: 0.7rem; color: var(--tech-text-secondary);">增加</div>
+                            </div>
+                            <div class="indicator-card" style="padding: 0.75rem; min-height: 80px;">
+                                <div class="indicator-header tech-font"
+                                    style="font-size: 0.8rem; margin-bottom: 0.25rem;">
+                                    <i class="fas fa-balance-scale"></i> 多空比例
+                                </div>
+                                <div class="indicator-value" id="longShortRatio"
+                                    style="font-size: 1rem; font-weight: bold;">1.25</div>
+                                <div class="indicator-status" id="lsStatus"
+                                    style="font-size: 0.7rem; color: var(--tech-text-secondary);">多头优势</div>
+                            </div>
+                            <div class="indicator-card" style="padding: 0.75rem; min-height: 80px;">
+                                <div class="indicator-header tech-font"
+                                    style="font-size: 0.8rem; margin-bottom: 0.25rem;">
+                                    <i class="fas fa-exclamation-triangle"></i> 清算预警
+                                </div>
+                                <div class="indicator-value" id="liquidationRisk"
+                                    style="font-size: 1rem; font-weight: bold;">低风险</div>
+                                <div class="indicator-status" id="liqStatus"
+                                    style="font-size: 0.7rem; color: var(--tech-text-secondary);">安全</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 交易信号面板 -->
+                    <div class="tech-panel">
+                        <div class="chart-title">
+                            <i class="fas fa-bolt"></i> 交易信号
+                        </div>
+                        <div class="trade-signal" style="display: flex; gap: 0.5rem; padding: 0.5rem;">
+                            <button class="signal-btn buy-signal tech-font" id="buySignal"
+                                style="flex: 1; padding: 0.75rem; font-size: 0.9rem;">
+                                <i class="fas fa-arrow-up"></i> 买入信号
+                            </button>
+                            <button class="signal-btn sell-signal tech-font" id="sellSignal"
+                                style="flex: 1; padding: 0.75rem; font-size: 0.9rem;">
+                                <i class="fas fa-arrow-down"></i> 卖出信号
+                            </button>
+                        </div>
+                        <div class="prediction-result tech-font" id="predictionResult">
+                            等待AI预测结果...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI预测页面 -->
+            </div>
+        </div>
+
+        <!-- 底部工具栏 -->
+        <nav class="bottom-toolbar">
+            <div class="bottom-toolbar-container">
+                <div class="bottom-toolbar-item" id="toolbarDashboardBtn">
+                    <i class="fas fa-tachometer-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">仪表盘</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarPredictionBtn">
+                    <i class="fas fa-robot bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">AI预测</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMarketBtn">
+                    <i class="fas fa-chart-bar bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">市场</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMembershipBtn">
+                    <i class="fas fa-gem bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">会员</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarTradingBtn">
+                    <i class="fas fa-exchange-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">交易</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMoreBtn">
+                    <i class="fas fa-ellipsis-h bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">更多</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 共享脚本文件 -->
+        <script src="../scripts.js"></script>
+
+        <!-- 图表功能脚本 -->
+        <script>
+            // 全局变量
+            let chart = null;
+            let dataUpdateInterval = null;
+            let lastDataUpdateTime = null;
+            let wsConnection = null; // WebSocket连接
+
+            // 交易对配置 - 使用真实币安API
+            const tradingPairs = {
+                'BTCUSDT': { name: 'BTC', icon: 'fas fa-bitcoin', symbol: 'BTCUSDT' },
+                'ETHUSDT': { name: 'ETH', icon: 'fab fa-ethereum', symbol: 'ETHUSDT' },
+                'BNBUSDT': { name: 'BNB', icon: 'fas fa-coins', symbol: 'BNBUSDT' },
+                'SOLUSDT': { name: 'SOL', icon: 'fas fa-sun', symbol: 'SOLUSDT' },
+                'XRPUSDT': { name: 'XRP', icon: 'fas fa-coins', symbol: 'XRPUSDT' },
+                'ADAUSDT': { name: 'ADA', icon: 'fas fa-coins', symbol: 'ADAUSDT' },
+                'DOGEUSDT': { name: 'DOGE', icon: 'fas fa-dog', symbol: 'DOGEUSDT' },
+                'DOTUSDT': { name: 'DOT', icon: 'fas fa-circle', symbol: 'DOTUSDT' },
+                'LINKUSDT': { name: 'LINK', icon: 'fas fa-link', symbol: 'LINKUSDT' },
+                'MATICUSDT': { name: 'MATIC', icon: 'fas fa-polygon', symbol: 'MATICUSDT' }
+            };
+
+            // 当前选择的交易对
+            let currentPrimaryPair = 'BTCUSDT';
+            let currentSecondaryPair = 'ETHUSDT';
+
+            // 存储实时价格数据
+            let realTimePrices = {};
+            let priceHistory = {}; // 存储价格历史用于图表
+
+            // 模拟数据生成函数 - 当API不可用时使用
+            function generateMockData() {
+                console.log('开始生成模拟数据...');
+                const mockPrices = {};
+                const mockHistory = {};
+
+                Object.values(tradingPairs).forEach(pair => {
+                    // 生成模拟价格 - 使用更平滑的变化，基于2025年8月26日的真实价格水平
+                    const basePrice = pair.symbol === 'BTCUSDT' ? 115000 :
+                        pair.symbol === 'ETHUSDT' ? 6800 :
+                            pair.symbol === 'BNBUSDT' ? 580 :
+                                pair.symbol === 'SOLUSDT' ? 180 :
+                                    pair.symbol === 'XRPUSDT' ? 0.85 :
+                                        pair.symbol === 'ADAUSDT' ? 0.65 :
+                                            pair.symbol === 'DOGEUSDT' ? 0.12 :
+                                                pair.symbol === 'DOTUSDT' ? 12.5 :
+                                                    pair.symbol === 'LINKUSDT' ? 28.5 : 1.25;
+
+                    // 使用更小的变化范围，让价格更稳定
+                    const variation = (Math.random() - 0.5) * 0.02; // ±1%变化
+                    const price = basePrice * (1 + variation);
+                    const change = price * (Math.random() - 0.5) * 0.02; // ±1%变化
+                    const changePercent = (change / price) * 100;
+
+                    mockPrices[pair.symbol] = {
+                        price: price,
+                        change: change,
+                        changePercent: changePercent
+                    };
+
+                    // 生成模拟K线数据 - 使用更平滑的价格变化
+                    const klines = [];
+                    const now = new Date();
+                    let currentPrice = price;
+
+                    for (let i = 99; i >= 0; i--) {
+                        const time = new Date(now.getTime() - i * 60000);
+
+                        // 使用更小的随机变化，让价格曲线更平滑
+                        const priceChange = (Math.random() - 0.5) * 0.005; // ±0.25%变化
+                        currentPrice = currentPrice * (1 + priceChange);
+
+                        // 确保价格不为负数
+                        currentPrice = Math.max(currentPrice, basePrice * 0.1);
+
+                        const open = currentPrice;
+                        const high = open * (1 + Math.random() * 0.003); // 最高价变化更小
+                        const low = open * (1 - Math.random() * 0.003);  // 最低价变化更小
+                        const close = (open + high + low) / 3;
+                        const volume = Math.random() * 1000000 + 100000;
+
+                        // 确保所有数值都是有效的数字
+                        const kline = {
+                            time: time,
+                            open: parseFloat(open.toFixed(6)),
+                            high: parseFloat(high.toFixed(6)),
+                            low: parseFloat(low.toFixed(6)),
+                            close: parseFloat(close.toFixed(6)),
+                            volume: parseFloat(volume.toFixed(2))
+                        };
+
+                        // 验证数据有效性
+                        if (kline.open > 0 && kline.high > 0 && kline.low > 0 && kline.close > 0 && kline.volume > 0) {
+                            klines.push(kline);
+                        }
+                    }
+
+                    // 确保至少有100个有效数据点
+                    if (klines.length < 100) {
+                        console.warn(`${pair.symbol} 模拟数据不足100个点，实际: ${klines.length}`);
+                        // 补充数据
+                        while (klines.length < 100) {
+                            const lastPrice = klines.length > 0 ? klines[klines.length - 1].close : price;
+                            const newPrice = lastPrice * (0.995 + Math.random() * 0.01); // ±0.5%变化
+
+                            klines.push({
+                                time: new Date(now.getTime() - (100 - klines.length) * 60000),
+                                open: parseFloat(newPrice.toFixed(6)),
+                                high: parseFloat((newPrice * 1.001).toFixed(6)),
+                                low: parseFloat((newPrice * 0.999).toFixed(6)),
+                                close: parseFloat(newPrice.toFixed(6)),
+                                volume: parseFloat((Math.random() * 1000000 + 100000).toFixed(2))
+                            });
+                        }
+                    }
+
+                    mockHistory[pair.symbol] = klines;
+                    console.log(`${pair.symbol} 生成 ${klines.length} 条模拟K线数据`);
+                });
+
+                console.log('模拟数据生成完成');
+                return { mockPrices, mockHistory };
+            }
+
+            // 后端API调用函数 - 通过本地后端代理获取币安数据
+            async function fetchBinancePrice(symbol) {
+                try {
+                    // 使用本地后端API代理
+                    const response = await fetch(`http://localhost:5000/api/price/${symbol}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const data = await response.json();
+                    return parseFloat(data.price);
+                } catch (error) {
+                    console.error(`获取${symbol}价格失败:`, error);
+                    // 如果后端API失败，尝试直接调用币安API作为备用
+                    try {
+                        const fallbackResponse = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${symbol}`);
+                        if (fallbackResponse.ok) {
+                            const fallbackData = await fallbackResponse.json();
+                            return parseFloat(fallbackData.price);
+                        }
+                    } catch (fallbackError) {
+                        console.error(`备用API也失败:`, fallbackError);
+                    }
+                    return null;
+                }
+            }
+
+            // 获取24小时价格变化
+            async function fetchBinance24hrChange(symbol) {
+                try {
+                    // 使用本地后端API代理
+                    const response = await fetch(`http://localhost:5000/api/market-data/${symbol}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const data = await response.json();
+                    return {
+                        priceChange: parseFloat(data.priceChange || 0),
+                        priceChangePercent: parseFloat(data.priceChangePercent || 0),
+                        lastPrice: parseFloat(data.lastPrice || data.price || 0)
+                    };
+                } catch (error) {
+                    console.error(`获取${symbol}24小时变化失败:`, error);
+                    // 备用方案：直接调用币安API
+                    try {
+                        const fallbackResponse = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${symbol}`);
+                        if (fallbackResponse.ok) {
+                            const fallbackData = await fallbackResponse.json();
+                            return {
+                                priceChange: parseFloat(fallbackData.priceChange),
+                                priceChangePercent: parseFloat(fallbackData.priceChangePercent),
+                                lastPrice: parseFloat(fallbackData.lastPrice)
+                            };
+                        }
+                    } catch (fallbackError) {
+                        console.error(`备用API也失败:`, fallbackError);
+                    }
+                    return null;
+                }
+            }
+
+            // 获取K线数据用于图表
+            async function fetchBinanceKlines(symbol, interval = '1m', limit = 100) {
+                try {
+                    // 使用本地后端API代理
+                    const response = await fetch(`http://localhost:5000/api/klines/${symbol}?interval=${interval}&limit=${limit}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const data = await response.json();
+
+                    // 如果后端返回的是处理后的数据
+                    if (Array.isArray(data) && data.length > 0 && data[0].time) {
+                        return data;
+                    }
+
+                    // 如果后端返回的是原始K线数据，进行解析
+                    if (Array.isArray(data) && data.length > 0 && Array.isArray(data[0])) {
+                        return data.map(kline => ({
+                            time: new Date(kline[0]),
+                            open: parseFloat(kline[1]),
+                            high: parseFloat(kline[2]),
+                            low: parseFloat(kline[3]),
+                            close: parseFloat(kline[4]),
+                            volume: parseFloat(kline[5])
+                        }));
+                    }
+
+                    return data;
+                } catch (error) {
+                    console.error(`获取${symbol}K线数据失败:`, error);
+                    // 备用方案：直接调用币安API
+                    try {
+                        const fallbackResponse = await fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`);
+                        if (fallbackResponse.ok) {
+                            const fallbackData = await fallbackResponse.json();
+                            return fallbackData.map(kline => ({
+                                time: new Date(kline[0]),
+                                open: parseFloat(kline[1]),
+                                high: parseFloat(kline[2]),
+                                low: parseFloat(kline[3]),
+                                close: parseFloat(kline[4]),
+                                volume: parseFloat(kline[5])
+                            }));
+                        }
+                    } catch (fallbackError) {
+                        console.error(`备用API也失败:`, fallbackError);
+                    }
+                    return null;
+                }
+            }
+
+            // 错误处理和重试机制
+            let apiRetryCount = 0;
+            const maxRetries = 3;
+
+            // 带重试的API调用
+            async function fetchWithRetry(fetchFunction, symbol, retries = maxRetries) {
+                try {
+                    return await fetchFunction(symbol);
+                } catch (error) {
+                    if (retries > 0) {
+                        console.log(`API调用失败，${retries}秒后重试...`);
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        return fetchWithRetry(fetchFunction, symbol, retries - 1);
+                    } else {
+                        console.error(`API调用最终失败:`, error);
+                        throw error;
+                    }
+                }
+            }
+
+            // 检查API连接状态
+            async function checkApiConnection() {
+                try {
+                    // 首先检查本地后端API
+                    const localResponse = await fetch('http://localhost:5000/api/health');
+                    if (localResponse.ok) {
+                        return true;
+                    }
+                } catch (error) {
+                    console.log('本地后端API不可用，尝试直接连接币安API');
+                }
+
+                try {
+                    // 备用方案：直接检查币安API
+                    const response = await fetch('https://api.binance.com/api/v3/ping');
+                    return response.ok;
+                } catch (error) {
+                    console.error('币安API连接检查失败:', error);
+                    return false;
+                }
+            }
+
+            // 批量获取所有交易对价格
+            async function fetchAllPrices() {
+                try {
+                    const promises = Object.values(tradingPairs).map(async (pair) => {
+                        const price = await fetchWithRetry(fetchBinancePrice, pair.symbol);
+                        const change24hr = await fetchWithRetry(fetchBinance24hrChange, pair.symbol);
+
+                        if (price && change24hr) {
+                            realTimePrices[pair.symbol] = {
+                                price: price,
+                                change: change24hr.priceChange,
+                                changePercent: change24hr.priceChangePercent
+                            };
+                        }
+                    });
+
+                    await Promise.all(promises);
+
+                    // 检查是否成功获取到数据
+                    const successCount = Object.keys(realTimePrices).length;
+                    if (successCount === 0) {
+                        console.log('所有API调用失败，使用模拟数据');
+                        const { mockPrices } = generateMockData();
+                        realTimePrices = mockPrices;
+                    }
+
+                    return realTimePrices;
+                } catch (error) {
+                    console.error('获取价格数据失败，使用模拟数据:', error);
+                    const { mockPrices } = generateMockData();
+                    realTimePrices = mockPrices;
+                    return realTimePrices;
+                }
+            }
+
+            // 重新初始化图表数据 - 使用真实API数据
+            // 注意：此函数已被updateChartData替代，保留用于向后兼容
+            async function refreshChartData() {
+                console.log('refreshChartData被调用，重定向到updateChartData');
+                return await updateChartData();
+            }
+
+            // 页面加载完成后初始化
+            document.addEventListener('DOMContentLoaded', async function () {
+                console.log('仪表盘页面加载完成');
+
+                // 检查Chart.js是否正确加载
+                if (typeof Chart === 'undefined') {
+                    console.error('Chart.js 库未加载！');
+                    alert('图表库加载失败，请检查网络连接');
+                    return;
+                }
+                console.log('Chart.js 库已加载，版本:', Chart.version);
+
+                // 检查图表容器
+                const chartContainer = document.getElementById('chartContainer');
+                if (chartContainer) {
+                    console.log('图表容器找到，尺寸:', chartContainer.clientWidth, 'x', chartContainer.clientHeight);
+                } else {
+                    console.error('找不到图表容器元素');
+                }
+
+                // 初始化仪表盘
+                await initializeDashboard();
+
+                // 等待图表初始化完成后再进行其他操作
+                setTimeout(async () => {
+                    // 更新价格显示
+                    await updatePrices();
+
+                    // 检查图表状态
+                    if (chart && chart.canvas) {
+                        console.log('图表已成功初始化');
+                        updateChartStatus('图表运行正常', 'success');
+                        // 尝试更新图表数据
+                        await updateChartData();
+                    } else {
+                        console.log('图表初始化失败，尝试强制显示...');
+                        updateChartStatus('图表初始化失败，正在尝试修复...', 'warning');
+                        forceShowChart();
+                    }
+                }, 2000);
+
+                // 额外的保障：5秒后再次检查
+                setTimeout(() => {
+                    if (!chart || !chart.canvas) {
+                        console.log('图表仍未显示，最后尝试强制显示...');
+                        updateChartStatus('图表仍未显示，最后尝试修复...', 'error');
+                        forceShowChart();
+                    } else {
+                        updateChartStatus('图表运行正常', 'success');
+                    }
+                }, 5000);
+            });
+
+            // 初始化仪表盘
+            async function initializeDashboard() {
+                try {
+                    // 初始化图表
+                    await initChart();
+
+                    // 初始化时间显示
+                    updateCurrentTime();
+                    setInterval(updateCurrentTime, 1000);
+
+                    // 初始化价格显示 - 优化更新频率
+                    await updatePrices();
+                    // 价格更新频率优化：高频显示更新，低频API调用
+                    setInterval(updatePrices, 15000); // 15秒更新一次显示
+
+                    // 初始化连接状态
+                    updateConnectionStatus('已连接', 'var(--tech-success)');
+
+                    // 绑定事件
+                    bindEvents();
+
+                    // 启动数据更新
+                    startDataUpdates();
+
+                    // 显示数据源状态
+                    setTimeout(() => {
+                        showDataSourceStatus();
+                    }, 2000);
+
+                    console.log('仪表盘初始化完成');
+                } catch (error) {
+                    console.error('仪表盘初始化失败:', error);
+                }
+            }
+
+            // 初始化图表 - 使用真实API数据
+            async function initChart() {
+                const chartContainer = document.getElementById('chartContainer');
+                if (!chartContainer) {
+                    console.error('找不到图表容器');
+                    return;
+                }
+
+                console.log('开始初始化图表，容器尺寸:', chartContainer.clientWidth, 'x', chartContainer.clientHeight);
+
+                // 清空容器内容
+                chartContainer.innerHTML = '';
+
+                // 创建canvas元素
+                const canvas = document.createElement('canvas');
+                canvas.id = 'priceChart';
+                canvas.style.width = '100%';
+                canvas.style.height = '100%';
+                canvas.style.display = 'block';
+                canvas.style.visibility = 'visible';
+                canvas.style.opacity = '1';
+
+                // 设置canvas的实际尺寸
+                const containerWidth = chartContainer.clientWidth || 800;
+                const containerHeight = chartContainer.clientHeight || 300;
+                canvas.width = containerWidth;
+                canvas.height = containerHeight;
+
+                // 将canvas添加到容器
+                chartContainer.appendChild(canvas);
+
+                console.log('Canvas元素已创建，尺寸:', canvas.width, 'x', canvas.height);
+
+                // 获取canvas上下文
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    console.error('无法获取canvas上下文');
+                    return;
+                }
+                console.log('Canvas上下文获取成功');
+
+                // 设置Chart.js的默认配置
+                Chart.defaults.color = 'rgba(255, 255, 255, 0.9)';
+                Chart.defaults.borderColor = 'rgba(0, 243, 255, 0.1)';
+
+                // 生成基础数据 - 确保图表能够显示
+                const labels = generateTimeLabels();
+                const data = labels.map(() => Math.random() * 1000 + 1000);
+
+                console.log('创建Chart.js实例，数据点数量:', data.length);
+
+                try {
+                    // 创建Chart.js实例
+                    chart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: `${tradingPairs[currentPrimaryPair].name}/USDT`,
+                                data: data,
+                                borderColor: '#00f3ff',
+                                backgroundColor: 'rgba(0, 243, 255, 0.1)',
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.4,
+                                pointRadius: 0,
+                                pointHoverRadius: 4,
+                                pointHoverBackgroundColor: '#00f3ff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    grid: {
+                                        color: 'rgba(0, 243, 255, 0.1)',
+                                        drawBorder: false
+                                    },
+                                    ticks: {
+                                        color: 'rgba(255, 255, 255, 0.7)',
+                                        maxTicksLimit: 8
+                                    }
+                                },
+                                y: {
+                                    grid: {
+                                        color: 'rgba(0, 243, 255, 0.1)',
+                                        drawBorder: false
+                                    },
+                                    ticks: {
+                                        color: 'rgba(255, 255, 255, 0.7)',
+                                        callback: function (value) {
+                                            return '$' + value.toLocaleString();
+                                        }
+                                    }
+                                }
+                            },
+                            interaction: {
+                                intersect: false,
+                                mode: 'index'
+                            }
+                        }
+                    });
+
+                    console.log('图表初始化完成，Chart.js实例:', chart);
+                    updateChartStatus('图表已创建，正在加载数据...', 'success');
+
+                    // 强制更新图表
+                    chart.update();
+
+                    // 验证图表是否正确显示
+                    setTimeout(() => {
+                        if (chart && chart.canvas) {
+                            console.log('图表验证成功');
+                            console.log('Canvas尺寸:', chart.canvas.width, 'x', chart.canvas.height);
+                            console.log('图表数据:', chart.data);
+                            updateChartStatus('图表显示正常', 'success');
+                        } else {
+                            console.error('图表验证失败');
+                            updateChartStatus('图表验证失败', 'error');
+                        }
+                    }, 500);
+
+                    // 异步加载真实数据，不阻塞图表显示
+                    setTimeout(async () => {
+                        try {
+                            console.log('开始异步加载真实数据...');
+                            updateChartStatus('正在加载真实数据...', 'info');
+                            const realData = await generateChartData(currentPrimaryPair, '1m');
+                            if (realData && realData.prices && realData.prices.length > 0) {
+                                chart.data.datasets[0].data = realData.prices;
+                                chart.data.labels = realData.labels;
+                                chart.update('none');
+                                console.log('真实数据加载完成，图表已更新');
+                                updateChartStatus('真实数据已加载', 'success');
+                            }
+                        } catch (error) {
+                            console.log('真实数据加载失败，继续使用基础数据:', error);
+                            updateChartStatus('真实数据加载失败，使用基础数据', 'warning');
+                        }
+                    }, 1000);
+
+                } catch (error) {
+                    console.error('图表初始化失败:', error);
+                    updateChartStatus('图表初始化失败', 'error');
+                    alert('图表初始化失败，请刷新页面重试');
+                }
+            }
+
+            // 生成时间标签
+            function generateTimeLabels() {
+                const labels = [];
+                const now = new Date();
+                for (let i = 100; i >= 0; i--) {
+                    const time = new Date(now.getTime() - i * 60000);
+                    labels.push(time.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }));
+                }
+                return labels;
+            }
+
+            // 生成图表数据 - 使用真实币安K线数据
+            async function generateChartData(symbol, interval = '1m') {
+                try {
+                    console.log(`尝试获取${symbol}的${interval}周期K线数据...`);
+                    const klines = await fetchBinanceKlines(symbol, interval, 100);
+
+                    if (klines && klines.length > 0) {
+                        console.log(`成功获取${klines.length}条K线数据`);
+                        // 提取收盘价作为图表数据
+                        const prices = klines.map(kline => kline.close);
+                        const labels = klines.map(kline =>
+                            kline.time.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+                        );
+
+                        return {
+                            prices,
+                            labels,
+                            rawData: klines // 保存原始数据用于缓存
+                        };
+                    } else {
+                        console.log(`API返回的K线数据为空或无效`);
+                    }
+                } catch (error) {
+                    console.error(`获取${symbol}图表数据失败:`, error);
+                }
+
+                // 如果API调用失败，使用模拟数据
+                console.log(`使用模拟数据生成${symbol}图表`);
+                try {
+                    const { mockHistory } = generateMockData();
+                    const mockKlines = mockHistory[symbol] || [];
+
+                    if (mockKlines.length > 0) {
+                        console.log(`生成${mockKlines.length}条模拟K线数据`);
+                        const prices = mockKlines.map(kline => kline.close);
+                        const labels = mockKlines.map(kline =>
+                            kline.time.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+                        );
+                        return {
+                            prices,
+                            labels,
+                            rawData: mockKlines // 保存原始数据用于缓存
+                        };
+                    } else {
+                        console.log(`模拟数据生成失败，使用随机数据`);
+                    }
+                } catch (mockError) {
+                    console.error(`模拟数据生成失败:`, mockError);
+                }
+
+                // 最后的备用方案：生成随机数据
+                console.log(`生成随机备用图表数据`);
+                const fallbackLabels = generateTimeLabels();
+                const fallbackPrices = fallbackLabels.map(() => {
+                    // 根据交易对生成合理的价格范围
+                    const basePrice = symbol === 'BTCUSDT' ? 115000 :
+                        symbol === 'ETHUSDT' ? 6800 :
+                            symbol === 'BNBUSDT' ? 580 :
+                                symbol === 'SOLUSDT' ? 180 :
+                                    symbol === 'XRPUSDT' ? 0.85 :
+                                        symbol === 'ADAUSDT' ? 0.65 :
+                                            symbol === 'DOGEUSDT' ? 0.12 :
+                                                symbol === 'DOTUSDT' ? 12.5 :
+                                                    symbol === 'LINKUSDT' ? 28.5 : 1.25;
+
+                    return basePrice * (0.8 + Math.random() * 0.4); // ±20%变化
+                });
+
+                return {
+                    prices: fallbackPrices,
+                    labels: fallbackLabels,
+                    rawData: [] // 没有原始数据
+                };
+            }
+
+            // 更新当前时间
+            function updateCurrentTime() {
+                const timeElement = document.getElementById('currentTime');
+                if (timeElement) {
+                    const now = new Date();
+                    timeElement.textContent = now.toLocaleTimeString('zh-CN');
+                }
+            }
+
+            // 更新价格显示 - 优化API调用策略
+            async function updatePrices() {
+                try {
+                    // 获取当前选择的交易对信息
+                    const primaryPair = tradingPairs[currentPrimaryPair];
+                    const secondaryPair = tradingPairs[currentSecondaryPair];
+
+                    console.log('更新价格显示，当前主交易对:', currentPrimaryPair, '次交易对:', currentSecondaryPair);
+
+                    // 智能API调用策略：减少不必要的调用
+                    const now = Date.now();
+                    const lastUpdate = realTimePrices.lastUpdate || 0;
+                    const updateInterval = 60000; // 1分钟更新一次真实数据
+
+                    // 只在间隔时间到达或数据过期时才调用API
+                    if (now - lastUpdate > updateInterval) {
+                        try {
+                            await fetchAllPrices();
+                            realTimePrices.lastUpdate = now;
+                        } catch (error) {
+                            console.log('API调用失败，使用缓存数据');
+                        }
+                    }
+
+                    // 优先使用缓存数据，没有则使用模拟数据
+                    const { mockPrices } = generateMockData();
+                    const finalPrices = { ...mockPrices, ...realTimePrices };
+
+                    const primaryCoinPriceElement = document.getElementById('primaryCoinPrice');
+                    const secondaryCoinPriceElement = document.getElementById('secondaryCoinPrice');
+                    const primaryCoinChangeElement = document.getElementById('primaryCoinChange');
+                    const secondaryCoinChangeElement = document.getElementById('secondaryCoinChange');
+                    const primaryCoinNameElement = document.getElementById('primaryCoinName');
+                    const secondaryCoinNameElement = document.getElementById('secondaryCoinName');
+                    const primaryCoinIconElement = document.getElementById('primaryCoinIcon');
+                    const secondaryCoinIconElement = document.getElementById('secondaryCoinIcon');
+
+                    if (primaryCoinPriceElement && secondaryCoinPriceElement) {
+                        // 获取价格数据（优先使用真实数据，没有则用模拟数据）
+                        const primaryData = finalPrices[primaryPair.symbol] || mockPrices[primaryPair.symbol];
+                        const secondaryData = finalPrices[secondaryPair.symbol] || mockPrices[secondaryPair.symbol];
+
+                        if (primaryData && secondaryData) {
+                            // 格式化价格显示（根据价格大小调整小数位数）
+                            const primaryFormatted = primaryData.price >= 1000 ? primaryData.price.toFixed(0) :
+                                primaryData.price >= 1 ? primaryData.price.toFixed(2) :
+                                    primaryData.price.toFixed(4);
+                            const secondaryFormatted = secondaryData.price >= 1000 ? secondaryData.price.toFixed(0) :
+                                secondaryData.price >= 1 ? secondaryData.price.toFixed(2) :
+                                    secondaryData.price.toFixed(4);
+
+                            primaryCoinPriceElement.textContent = '$' + primaryFormatted;
+                            secondaryCoinPriceElement.textContent = '$' + secondaryFormatted;
+
+                            // 更新变化百分比
+                            if (primaryCoinChangeElement && secondaryCoinChangeElement) {
+                                const primaryChangePercent = primaryData.changePercent.toFixed(1);
+                                const secondaryChangePercent = secondaryData.changePercent.toFixed(1);
+
+                                primaryCoinChangeElement.textContent = primaryData.change > 0 ? `↗ ${primaryChangePercent}%` : `↘ ${Math.abs(primaryChangePercent)}%`;
+                                secondaryCoinChangeElement.textContent = secondaryData.change > 0 ? `↗ ${secondaryChangePercent}%` : `↘ ${Math.abs(secondaryChangePercent)}%`;
+
+                                primaryCoinChangeElement.style.color = primaryData.change > 0 ? 'var(--tech-success)' : 'var(--tech-danger)';
+                                secondaryCoinChangeElement.style.color = secondaryData.change > 0 ? 'var(--tech-success)' : 'var(--tech-danger)';
+                            }
+
+                            // 更新币种名称和图标
+                            if (primaryCoinNameElement && secondaryCoinNameElement && primaryCoinIconElement && secondaryCoinIconElement) {
+                                primaryCoinNameElement.textContent = primaryPair.name;
+                                secondaryCoinNameElement.textContent = secondaryPair.name;
+
+                                // 更新图标类名
+                                primaryCoinIconElement.className = primaryPair.icon;
+                                secondaryCoinIconElement.className = secondaryPair.icon;
+                            }
+
+                            // 更新价格状态显示
+                            const priceStatusElement = document.getElementById('priceStatus');
+                            if (priceStatusElement) {
+                                if (finalPrices[primaryPair.symbol] && finalPrices[secondaryPair.symbol]) {
+                                    priceStatusElement.innerHTML = '<i class="fas fa-wifi"></i> 实时数据';
+                                    priceStatusElement.style.color = 'var(--tech-success)';
+                                } else {
+                                    priceStatusElement.innerHTML = '<i class="fas fa-database"></i> 模拟数据';
+                                    priceStatusElement.style.color = 'var(--tech-warning)';
+                                }
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('更新价格失败:', error);
+                    // 显示错误状态
+                    const priceStatusElement = document.getElementById('priceStatus');
+                    if (priceStatusElement) {
+                        priceStatusElement.innerHTML = '<i class="fas fa-exclamation-triangle"></i> 连接错误';
+                        priceStatusElement.style.color = 'var(--tech-danger)';
+                    }
+                }
+            }
+
+            // 更新连接状态
+            function updateConnectionStatus(status, color) {
+                const statusElement = document.getElementById('statusText');
+                const indicatorElement = document.querySelector('.connection-indicator');
+
+                if (statusElement) {
+                    statusElement.textContent = status;
+                }
+
+                if (indicatorElement) {
+                    indicatorElement.className = 'connection-indicator ' + (status === '已连接' ? 'connected' : 'disconnected');
+                }
+            }
+
+            // 监控API连接状态
+            async function monitorApiConnection() {
+                try {
+                    // 首先尝试连接本地后端
+                    const localResponse = await fetch('http://localhost:5000/api/health');
+                    if (localResponse.ok) {
+                        updateConnectionStatus('后端已连接', 'var(--tech-success)');
+                        const priceStatusElement = document.getElementById('priceStatus');
+                        if (priceStatusElement) {
+                            priceStatusElement.innerHTML = '<i class="fas fa-server"></i> 后端数据';
+                            priceStatusElement.style.color = 'var(--tech-success)';
+                        }
+                        return true;
+                    }
+                } catch (error) {
+                    console.log('本地后端不可用');
+                }
+
+                try {
+                    // 尝试直接连接币安API
+                    const binanceResponse = await fetch('https://api.binance.com/api/v3/ping');
+                    if (binanceResponse.ok) {
+                        updateConnectionStatus('币安直连', 'var(--tech-warning)');
+                        const priceStatusElement = document.getElementById('priceStatus');
+                        if (priceStatusElement) {
+                            priceStatusElement.innerHTML = '<i class="fas fa-wifi"></i> 直连数据';
+                            priceStatusElement.style.color = 'var(--tech-warning)';
+                        }
+                        return true;
+                    }
+                } catch (error) {
+                    console.log('币安API不可用');
+                }
+
+                // 所有API都不可用，使用模拟数据
+                updateConnectionStatus('模拟数据', 'var(--tech-danger)');
+                const priceStatusElement = document.getElementById('priceStatus');
+                if (priceStatusElement) {
+                    priceStatusElement.innerHTML = '<i class="fas fa-database"></i> 模拟数据';
+                    priceStatusElement.style.color = 'var(--tech-danger)';
+                }
+
+                return false;
+            }
+
+            // 启动数据更新
+            function startDataUpdates() {
+                if (dataUpdateInterval) {
+                    clearInterval(dataUpdateInterval);
+                }
+
+                // 优化更新策略：分离不同类型数据的更新频率
+                dataUpdateInterval = setInterval(async () => {
+                    // 高频更新：预测数据和指标（每5秒）
+                    updatePredictionData();
+                    updateIndicators();
+                }, 5000);
+
+                // 中频更新：连接状态检查（每15秒）
+                setInterval(async () => {
+                    await monitorApiConnection();
+                }, 15000);
+
+                // 低频更新：图表数据（每30秒）
+                setInterval(async () => {
+                    await updateChartData();
+                }, 30000);
+
+                // 智能预加载：预加载常用时间周期的数据
+                setTimeout(() => {
+                    preloadCommonTimeframes();
+                }, 5000);
+            }
+
+            // 智能预加载常用时间周期数据
+            async function preloadCommonTimeframes() {
+                const commonTimeframes = ['5m', '15m', '1h'];
+                const currentSymbol = currentPrimaryPair;
+
+                console.log('开始预加载常用时间周期数据...');
+
+                for (const timeframe of commonTimeframes) {
+                    try {
+                        const cacheKey = `${currentSymbol}_${timeframe}`;
+                        if (!priceHistory[cacheKey] || !priceHistory[cacheKey].timestamp) {
+                            const chartData = await generateChartData(currentSymbol, timeframe);
+                            if (chartData.prices.length > 0) {
+                                priceHistory[cacheKey] = {
+                                    data: chartData.rawData || [],
+                                    timestamp: Date.now()
+                                };
+                                console.log(`预加载完成: ${currentSymbol} ${timeframe}`);
+                            }
+                        }
+                    } catch (error) {
+                        console.log(`预加载失败: ${currentSymbol} ${timeframe}`, error);
+                    }
+                }
+            }
+
+            // 更新图表数据 - 优化缓存策略
+            async function updateChartData() {
+                if (!chart) return;
+
+                try {
+                    // 获取当前选择的时间周期
+                    const timeframeSelector = document.getElementById('timeframeSelector');
+                    const selectedTimeframe = timeframeSelector ? timeframeSelector.value : '1m';
+
+                    console.log('更新图表数据，交易对:', currentPrimaryPair, '时间周期:', selectedTimeframe);
+
+                    // 智能缓存策略：检查缓存是否过期
+                    const cacheKey = `${currentPrimaryPair}_${selectedTimeframe}`;
+                    const cacheExpiry = 120000; // 2分钟缓存过期
+                    const now = Date.now();
+
+                    let chartData;
+                    let useCache = false;
+
+                    if (priceHistory[cacheKey] &&
+                        priceHistory[cacheKey].data &&
+                        priceHistory[cacheKey].timestamp &&
+                        (now - priceHistory[cacheKey].timestamp) < cacheExpiry) {
+                        // 使用有效缓存数据
+                        const cachedData = priceHistory[cacheKey].data;
+                        chartData = {
+                            prices: cachedData.map(kline => kline.close),
+                            labels: cachedData.map(kline =>
+                                kline.time.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+                            )
+                        };
+                        useCache = true;
+                        console.log('使用缓存数据更新图表');
+                    } else {
+                        // 缓存过期或不存在，调用API
+                        chartData = await generateChartData(currentPrimaryPair, selectedTimeframe);
+
+                        // 更新缓存
+                        if (chartData.prices.length > 0) {
+                            priceHistory[cacheKey] = {
+                                data: chartData.rawData || [],
+                                timestamp: now
+                            };
+                        }
+                    }
+
+                    if (chartData.prices.length > 0) {
+                        // 更新图表数据
+                        chart.data.datasets[0].data = chartData.prices;
+                        chart.data.labels = chartData.labels;
+
+                        // 智能颜色更新：只在价格变化显著时才更新颜色
+                        if (chartData.prices.length > 1) {
+                            const currentPrice = chartData.prices[chartData.prices.length - 1];
+                            const prevPrice = chartData.prices[chartData.prices.length - 2];
+                            const priceChange = Math.abs((currentPrice - prevPrice) / prevPrice);
+
+                            // 只在价格变化超过0.1%时才更新颜色
+                            if (priceChange > 0.001) {
+                                if (currentPrice > prevPrice) {
+                                    chart.data.datasets[0].borderColor = '#28a745';
+                                    chart.data.datasets[0].backgroundColor = 'rgba(40, 167, 69, 0.1)';
+                                } else if (currentPrice < prevPrice) {
+                                    chart.data.datasets[0].borderColor = '#dc3545';
+                                    chart.data.datasets[0].backgroundColor = 'rgba(220, 53, 69, 0.1)';
+                                }
+                            }
+
+                            // 更新标签（总是更新）
+                            chart.data.datasets[0].label = `${tradingPairs[currentPrimaryPair].name}/USDT`;
+                        }
+
+                        // 使用 'none' 模式提高性能，减少动画
+                        chart.update('none');
+                        lastDataUpdateTime = Date.now();
+
+                        console.log('图表数据更新完成，数据点数量:', chartData.prices.length);
+                    }
+                } catch (error) {
+                    console.error('更新图表数据失败:', error);
+                    // 使用模拟数据作为备用
+                    const { mockHistory } = generateMockData();
+                    if (mockHistory[currentPrimaryPair]) {
+                        const mockData = mockHistory[currentPrimaryPair];
+                        chart.data.datasets[0].data = mockData.map(kline => kline.close);
+                        chart.data.labels = mockData.map(kline =>
+                            kline.time.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+                        );
+                        chart.update('none');
+                        console.log('使用模拟数据更新图表');
+                    }
+                }
+            }
+
+            // 更新预测数据
+            function updatePredictionData() {
+                // 模拟预测数据更新
+                const predictions = [
+                    { id: 'pred1m', prob: 'prob1m', conf: 'conf1m' },
+                    { id: 'pred5m', prob: 'prob5m', conf: 'conf5m' },
+                    { id: 'pred15m', prob: 'prob15m', conf: 'conf15m' },
+                    { id: 'pred1h', prob: 'prob1h', conf: 'conf1h' }
+                ];
+
+                predictions.forEach(pred => {
+                    const directionElement = document.getElementById(pred.id);
+                    const probElement = document.getElementById(pred.prob);
+                    const confElement = document.getElementById(pred.conf);
+
+                    if (directionElement && probElement && confElement) {
+                        // 随机生成预测方向
+                        const directions = ['↗', '↘', '→'];
+                        const direction = directions[Math.floor(Math.random() * directions.length)];
+
+                        // 生成随机概率
+                        const probability = Math.floor(Math.random() * 30) + 70; // 70-100%
+
+                        // 根据概率确定置信度
+                        let confidence = '低置信度';
+                        if (probability >= 85) confidence = '高置信度';
+                        else if (probability >= 75) confidence = '中置信度';
+
+                        directionElement.textContent = direction;
+                        probElement.textContent = probability + '%';
+                        confElement.textContent = confidence;
+
+                        // 根据方向设置颜色
+                        if (direction === '↗') {
+                            directionElement.style.color = 'var(--tech-success)';
+                        } else if (direction === '↘') {
+                            directionElement.style.color = 'var(--tech-danger)';
+                        } else {
+                            directionElement.style.color = 'var(--tech-text-secondary)';
+                        }
+                    }
+                });
+            }
+
+            // 更新指标数据
+            function updateIndicators() {
+                // 模拟指标数据更新
+                const indicators = [
+                    { id: 'fundingRate', status: 'fundingStatus' },
+                    { id: 'openInterest', status: 'oiStatus' },
+                    { id: 'longShortRatio', status: 'lsStatus' },
+                    { id: 'liquidationRisk', status: 'liqStatus' }
+                ];
+
+                indicators.forEach(indicator => {
+                    const valueElement = document.getElementById(indicator.id);
+                    const statusElement = document.getElementById(indicator.status);
+
+                    if (valueElement && statusElement) {
+                        // 根据指标类型生成不同的模拟数据
+                        if (indicator.id === 'fundingRate') {
+                            const rate = (Math.random() * 0.02 - 0.01).toFixed(4);
+                            valueElement.textContent = rate + '%';
+                            statusElement.textContent = Math.abs(parseFloat(rate)) < 0.005 ? '正常' : '异常';
+                        } else if (indicator.id === 'openInterest') {
+                            const oi = (Math.random() * 5 + 1).toFixed(1);
+                            valueElement.textContent = '$' + oi + 'B';
+                            statusElement.textContent = Math.random() > 0.5 ? '增加' : '减少';
+                        } else if (indicator.id === 'longShortRatio') {
+                            const ratio = (Math.random() * 0.5 + 1).toFixed(2);
+                            valueElement.textContent = ratio;
+                            statusElement.textContent = ratio > 1.2 ? '多头优势' : ratio < 0.8 ? '空头优势' : '平衡';
+                        } else if (indicator.id === 'liquidationRisk') {
+                            const risk = Math.random();
+                            valueElement.textContent = risk < 0.3 ? '低风险' : risk < 0.7 ? '中风险' : '高风险';
+                            statusElement.textContent = risk < 0.3 ? '安全' : risk < 0.7 ? '注意' : '危险';
+                        }
+                    }
+                });
+            }
+
+            // 绑定事件
+            function bindEvents() {
+                console.log('开始绑定事件...');
+
+                // 刷新价格按钮
+                const refreshBtn = document.getElementById('refreshPricesBtn');
+                if (refreshBtn) {
+                    refreshBtn.addEventListener('click', async () => {
+                        try {
+                            console.log('手动刷新数据...');
+
+                            // 强制刷新所有数据
+                            await fetchAllPrices();
+                            await updatePrices();
+                            await updateChartData();
+
+                            // 更新连接状态
+                            await monitorApiConnection();
+
+                            showNotification('数据已刷新', 'success');
+                        } catch (error) {
+                            console.error('刷新数据失败:', error);
+                            showNotification('刷新失败，请检查网络连接', 'error');
+                        }
+                    });
+                    console.log('刷新按钮事件已绑定');
+                }
+
+                // 重连按钮
+                const reconnectBtn = document.getElementById('reconnectBtn');
+                if (reconnectBtn) {
+                    reconnectBtn.addEventListener('click', () => {
+                        updateConnectionStatus('重连中...', 'var(--tech-warning)');
+                        setTimeout(() => {
+                            updateConnectionStatus('已连接', 'var(--tech-success)');
+                            showNotification('重连成功', 'success');
+                        }, 2000);
+                    });
+                    console.log('重连按钮事件已绑定');
+                }
+
+                // 测试错误按钮
+                const testErrorBtn = document.getElementById('testErrorBtn');
+                if (testErrorBtn) {
+                    testErrorBtn.addEventListener('click', () => {
+                        updateConnectionStatus('连接错误', 'var(--tech-danger)');
+                        setTimeout(() => {
+                            updateConnectionStatus('已连接', 'var(--tech-success)');
+                        }, 3000);
+                    });
+                    console.log('测试错误按钮事件已绑定');
+                }
+
+                // 交易对选择器
+                const symbolSelector = document.getElementById('symbolSelector');
+                if (symbolSelector) {
+                    symbolSelector.addEventListener('change', async (e) => {
+                        const selectedPair = e.target.value;
+                        console.log('切换交易对到:', selectedPair);
+
+                        // 更新当前选择的交易对
+                        currentPrimaryPair = selectedPair;
+
+                        // 智能缓存清理：只清理当前交易对的缓存
+                        const currentTimeframe = document.getElementById('timeframeSelector')?.value || '1m';
+                        const currentCacheKey = `${currentPrimaryPair}_${currentTimeframe}`;
+
+                        // 保留其他缓存，只清理当前相关的
+                        Object.keys(priceHistory).forEach(key => {
+                            if (key.startsWith(currentPrimaryPair)) {
+                                delete priceHistory[key];
+                            }
+                        });
+
+                        // 更新图表标签和数据
+                        if (chart) {
+                            const pairInfo = tradingPairs[selectedPair];
+                            chart.data.datasets[0].label = `${pairInfo.name}/USDT`;
+
+                            // 异步获取新交易对数据，不阻塞UI
+                            setTimeout(async () => {
+                                try {
+                                    const chartData = await generateChartData(selectedPair, currentTimeframe);
+                                    if (chartData.prices.length > 0) {
+                                        chart.data.datasets[0].data = chartData.prices;
+                                        chart.data.labels = chartData.labels;
+                                        chart.update('none'); // 使用none模式提高性能
+                                        console.log('图表数据已更新:', chartData.prices.length, '个数据点');
+                                    }
+                                } catch (error) {
+                                    console.error('切换交易对时获取数据失败:', error);
+                                }
+                            }, 100);
+
+                            // 立即显示切换通知
+                            showNotification(`已切换到 ${pairInfo.name}/USDT`, 'success');
+                        }
+
+                        // 异步更新价格数据，不阻塞UI
+                        setTimeout(async () => {
+                            await updatePrices();
+                        }, 200);
+                    });
+                    console.log('交易对选择器事件已绑定');
+                } else {
+                    console.error('找不到交易对选择器元素');
+                }
+
+                // 时间周期选择器
+                const timeframeSelector = document.getElementById('timeframeSelector');
+                if (timeframeSelector) {
+                    timeframeSelector.addEventListener('change', async (e) => {
+                        const selectedTimeframe = e.target.value;
+                        console.log('切换时间周期到:', selectedTimeframe);
+
+                        // 智能缓存清理：只清理当前时间周期的缓存
+                        const cacheKey = `${currentPrimaryPair}_${selectedTimeframe}`;
+                        if (priceHistory[cacheKey]) {
+                            delete priceHistory[cacheKey];
+                        }
+
+                        // 异步更新图表数据，不阻塞UI
+                        setTimeout(async () => {
+                            if (chart) {
+                                try {
+                                    const chartData = await generateChartData(currentPrimaryPair, selectedTimeframe);
+                                    if (chartData.prices.length > 0) {
+                                        chart.data.datasets[0].data = chartData.prices;
+                                        chart.data.labels = chartData.labels;
+
+                                        // 更新图表标签
+                                        chart.data.datasets[0].label = `${tradingPairs[currentPrimaryPair].name}/USDT`;
+
+                                        chart.update('none'); // 使用none模式提高性能
+                                        console.log('时间周期切换完成，图表已更新:', chartData.prices.length, '个数据点');
+                                    }
+                                } catch (error) {
+                                    console.error('切换时间周期时获取数据失败:', error);
+                                }
+                            }
+                        }, 100);
+
+                        // 立即显示切换通知
+                        showNotification(`已切换到 ${selectedTimeframe} 周期`, 'info');
+                    });
+                    console.log('时间周期选择器事件已绑定');
+                } else {
+                    console.error('找不到时间周期选择器元素');
+                }
+
+                // 刷新图表按钮
+                const refreshChartBtn = document.getElementById('refreshChartBtn');
+                if (refreshChartBtn) {
+                    refreshChartBtn.addEventListener('click', async () => {
+                        try {
+                            console.log('手动刷新图表...');
+                            showNotification('正在刷新图表...', 'info');
+
+                            // 强制刷新图表数据
+                            await updateChartData();
+
+                            // 强制显示图表
+                            forceShowChart();
+
+                            showNotification('图表已刷新', 'success');
+                        } catch (error) {
+                            console.error('刷新图表失败:', error);
+                            showNotification('刷新图表失败', 'error');
+
+                            // 即使失败也尝试强制显示
+                            forceShowChart();
+                        }
+                    });
+                    console.log('刷新图表按钮事件已绑定');
+                } else {
+                    console.error('找不到刷新图表按钮元素');
+                }
+
+                // 调试图表按钮
+                const debugChartBtn = document.getElementById('debugChartBtn');
+                if (debugChartBtn) {
+                    debugChartBtn.addEventListener('click', () => {
+                        console.log('=== 手动调试图表 ===');
+                        showNotification('正在调试图表...', 'info');
+
+                        // 执行图表状态检查
+                        checkChartStatus();
+
+                        // 强制显示图表
+                        forceShowChart();
+
+                        // 显示调试信息
+                        setTimeout(() => {
+                            if (chart && chart.canvas) {
+                                showNotification('图表调试完成，已强制显示', 'success');
+                            } else {
+                                showNotification('图表调试失败，请检查控制台', 'error');
+                            }
+                        }, 1000);
+                    });
+                    console.log('调试图表按钮事件已绑定');
+                } else {
+                    console.error('找不到调试图表按钮元素');
+                }
+
+                // AI预测按钮
+                const predictBtn = document.getElementById('predictBtn');
+                if (predictBtn) {
+                    predictBtn.addEventListener('click', () => {
+                        showNotification('正在生成AI预测...', 'info');
+                        setTimeout(() => {
+                            updatePredictionData();
+                            showNotification('AI预测完成', 'success');
+                        }, 2000);
+                    });
+                    console.log('AI预测按钮事件已绑定');
+                } else {
+                    console.error('找不到AI预测按钮元素');
+                }
+
+                // 交易信号按钮
+                const buySignal = document.getElementById('buySignal');
+                const sellSignal = document.getElementById('sellSignal');
+                const predictionResult = document.getElementById('predictionResult');
+
+                if (buySignal && sellSignal && predictionResult) {
+                    buySignal.addEventListener('click', () => {
+                        predictionResult.textContent = '买入信号已触发 - 建议在支撑位附近买入';
+                        predictionResult.style.color = 'var(--tech-success)';
+                        showNotification('买入信号已触发', 'success');
+                    });
+
+                    sellSignal.addEventListener('click', () => {
+                        predictionResult.textContent = '卖出信号已触发 - 建议在阻力位附近卖出';
+                        predictionResult.style.color = 'var(--tech-danger)';
+                        showNotification('卖出信号已触发', 'warning');
+                    });
+                    console.log('交易信号按钮事件已绑定');
+                } else {
+                    console.error('找不到交易信号按钮元素');
+                }
+
+                console.log('所有事件绑定完成');
+            }
+
+            // 显示通知
+            function showNotification(message, type = 'info') {
+                console.log(`${type.toUpperCase()}: ${message}`);
+
+                // 创建通知元素
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 12px 20px;
+                    border-radius: 8px;
+                    color: white;
+                    font-weight: 500;
+                    z-index: 10000;
+                    animation: slideIn 0.3s ease-out;
+                    max-width: 300px;
+                    word-wrap: break-word;
+                `;
+
+                // 根据类型设置颜色
+                switch (type) {
+                    case 'success':
+                        notification.style.backgroundColor = 'var(--tech-success)';
+                        break;
+                    case 'error':
+                        notification.style.backgroundColor = 'var(--tech-danger)';
+                        break;
+                    case 'warning':
+                        notification.style.backgroundColor = 'var(--tech-warning)';
+                        break;
+                    default:
+                        notification.style.backgroundColor = 'var(--tech-blue)';
+                }
+
+                notification.textContent = message;
+                document.body.appendChild(notification);
+
+                // 3秒后自动移除
+                setTimeout(() => {
+                    notification.style.animation = 'slideOut 0.3s ease-in';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+
+            // 显示数据源状态
+            function showDataSourceStatus() {
+                const statusElement = document.getElementById('priceStatus');
+                if (statusElement) {
+                    const status = statusElement.innerHTML;
+                    if (status.includes('模拟数据')) {
+                        showNotification('当前使用模拟数据，请检查网络连接或启动后端服务', 'warning');
+                    } else if (status.includes('直连数据')) {
+                        showNotification('当前直接连接币安API，建议启动后端服务获得更好性能', 'info');
+                    } else if (status.includes('后端数据')) {
+                        showNotification('后端服务运行正常，数据获取稳定', 'success');
+                    }
+                }
+            }
+
+            // 性能优化：防抖函数
+            function debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+
+            // 性能优化：节流函数
+            function throttle(func, limit) {
+                let inThrottle;
+                return function () {
+                    const args = arguments;
+                    const context = this;
+                    if (!inThrottle) {
+                        func.apply(context, args);
+                        inThrottle = true;
+                        setTimeout(() => inThrottle = false, limit);
+                    }
+                }
+            }
+
+            // 窗口大小变化时重新调整图表 - 使用节流优化性能
+            window.addEventListener('resize', throttle(() => {
+                if (chart) {
+                    chart.resize();
+                }
+            }, 250)); // 250ms节流，减少频繁调用
+
+            // 底部工具栏事件绑定
+            function bindBottomToolbarEvents() {
+                console.log('开始绑定底部工具栏事件...');
+
+                // 仪表盘按钮 - 当前页面，设置为激活状态
+                const dashboardBtn = document.getElementById('toolbarDashboardBtn');
+                if (dashboardBtn) {
+                    dashboardBtn.classList.add('active');
+                    dashboardBtn.addEventListener('click', () => {
+                        showNotification('当前已在仪表盘页面', 'info');
+                    });
+                    console.log('仪表盘按钮事件已绑定');
+                }
+
+                // AI预测按钮
+                const predictionBtn = document.getElementById('toolbarPredictionBtn');
+                if (predictionBtn) {
+                    predictionBtn.addEventListener('click', () => {
+                        showNotification('正在跳转到AI预测页面...', 'info');
+                        // 这里可以添加页面跳转逻辑
+                        setTimeout(() => {
+                            // 模拟页面跳转
+                            showNotification('AI预测页面功能开发中', 'warning');
+                        }, 1000);
+                    });
+                    console.log('AI预测按钮事件已绑定');
+                }
+
+                // 市场按钮
+                const marketBtn = document.getElementById('toolbarMarketBtn');
+                if (marketBtn) {
+                    marketBtn.addEventListener('click', () => {
+                        showNotification('正在跳转到市场页面...', 'info');
+                        setTimeout(() => {
+                            showNotification('市场页面功能开发中', 'warning');
+                        }, 1000);
+                    });
+                    console.log('市场按钮事件已绑定');
+                }
+
+                // 会员按钮
+                const membershipBtn = document.getElementById('toolbarMembershipBtn');
+                if (membershipBtn) {
+                    membershipBtn.addEventListener('click', () => {
+                        showNotification('正在跳转到会员页面...', 'info');
+                        setTimeout(() => {
+                            showNotification('会员页面功能开发中', 'warning');
+                        }, 1000);
+                    });
+                    console.log('会员按钮事件已绑定');
+                }
+
+                // 交易按钮
+                const tradingBtn = document.getElementById('toolbarTradingBtn');
+                if (tradingBtn) {
+                    tradingBtn.addEventListener('click', () => {
+                        showNotification('正在跳转到交易页面...', 'info');
+                        setTimeout(() => {
+                            showNotification('交易页面功能开发中', 'warning');
+                        }, 1000);
+                    });
+                    console.log('交易按钮事件已绑定');
+                }
+
+                // 更多按钮
+                const moreBtn = document.getElementById('toolbarMoreBtn');
+                if (moreBtn) {
+                    moreBtn.addEventListener('click', () => {
+                        showNotification('更多功能开发中...', 'info');
+                    });
+                    console.log('更多按钮事件已绑定');
+                }
+
+                console.log('底部工具栏事件绑定完成');
+            }
+
+            // 在初始化完成后绑定底部工具栏事件
+            setTimeout(() => {
+                bindBottomToolbarEvents();
+            }, 100);
+
+            // 图表状态检查函数
+            function checkChartStatus() {
+                console.log('=== 图表状态检查 ===');
+
+                // 检查图表实例
+                if (chart) {
+                    console.log('✅ Chart.js 实例存在');
+                    console.log('图表类型:', chart.config.type);
+                    console.log('数据集数量:', chart.data.datasets.length);
+                    console.log('标签数量:', chart.data.labels.length);
+                    console.log('数据点数量:', chart.data.datasets[0]?.data?.length || 0);
+                    console.log('图表容器:', chart.canvas.parentElement);
+                    console.log('Canvas尺寸:', chart.canvas.width, 'x', chart.canvas.height);
+                } else {
+                    console.error('❌ Chart.js 实例不存在');
+                }
+
+                // 检查图表容器
+                const chartContainer = document.getElementById('chartContainer');
+                if (chartContainer) {
+                    console.log('✅ 图表容器存在');
+                    console.log('容器尺寸:', chartContainer.clientWidth, 'x', chartContainer.clientHeight);
+                    console.log('容器内容:', chartContainer.innerHTML);
+
+                    // 检查是否有canvas元素
+                    const canvas = chartContainer.querySelector('canvas');
+                    if (canvas) {
+                        console.log('✅ Canvas元素存在');
+                        console.log('Canvas尺寸:', canvas.width, 'x', canvas.height);
+                        console.log('Canvas样式:', canvas.style.cssText);
+                    } else {
+                        console.error('❌ Canvas元素不存在');
+                    }
+                } else {
+                    console.error('❌ 图表容器不存在');
+                }
+
+                // 检查模拟数据
+                try {
+                    const { mockPrices, mockHistory } = generateMockData();
+                    console.log('✅ 模拟数据生成成功');
+                    console.log('价格数据:', Object.keys(mockPrices));
+                    console.log('历史数据:', Object.keys(mockHistory));
+
+                    const btcData = mockHistory['BTCUSDT'];
+                    if (btcData && btcData.length > 0) {
+                        console.log('BTC数据示例:', btcData[0]);
+                        console.log('BTC数据点数量:', btcData.length);
+                    }
+                } catch (error) {
+                    console.error('❌ 模拟数据生成失败:', error);
+                }
+
+                console.log('=== 检查完成 ===');
+            }
+
+            // 强制显示图表函数
+            function forceShowChart() {
+                console.log('=== 强制显示图表 ===');
+                updateChartStatus('正在强制显示图表...', 'warning');
+
+                const chartContainer = document.getElementById('chartContainer');
+                if (!chartContainer) {
+                    console.error('找不到图表容器');
+                    updateChartStatus('找不到图表容器', 'error');
+                    return;
+                }
+
+                // 强制设置容器样式
+                chartContainer.style.display = 'flex';
+                chartContainer.style.visibility = 'visible';
+                chartContainer.style.opacity = '1';
+                chartContainer.style.height = '300px';
+                chartContainer.style.width = '100%';
+                chartContainer.style.minHeight = '300px';
+                chartContainer.style.minWidth = '100%';
+
+                // 检查是否有canvas元素
+                let canvas = chartContainer.querySelector('canvas');
+
+                if (!canvas) {
+                    console.log('Canvas元素不存在，重新创建...');
+                    updateChartStatus('重新创建Canvas元素...', 'info');
+                    // 清空容器
+                    chartContainer.innerHTML = '';
+
+                    // 创建新的canvas
+                    canvas = document.createElement('canvas');
+                    canvas.id = 'priceChart';
+                    canvas.style.width = '100%';
+                    canvas.style.height = '100%';
+                    canvas.style.display = 'block';
+                    canvas.style.visibility = 'visible';
+                    canvas.style.opacity = '1';
+
+                    // 设置尺寸
+                    canvas.width = chartContainer.clientWidth || 800;
+                    canvas.height = chartContainer.clientHeight || 300;
+
+                    chartContainer.appendChild(canvas);
+                    console.log('Canvas元素已重新创建');
+                }
+
+                // 强制设置canvas样式
+                canvas.style.display = 'block';
+                canvas.style.visibility = 'visible';
+                canvas.style.opacity = '1';
+                canvas.style.width = '100%';
+                canvas.style.height = '100%';
+
+                // 如果图表实例存在，强制更新
+                if (chart) {
+                    console.log('强制更新图表...');
+                    updateChartStatus('强制更新图表...', 'info');
+                    chart.update();
+
+                    // 强制重绘
+                    setTimeout(() => {
+                        if (chart.canvas) {
+                            chart.canvas.style.display = 'block';
+                            chart.canvas.style.visibility = 'visible';
+                            chart.canvas.style.opacity = '1';
+                            chart.resize();
+                            chart.update();
+                            console.log('图表强制更新完成');
+                            updateChartStatus('图表强制更新完成', 'success');
+                        }
+                    }, 100);
+                } else {
+                    console.log('图表实例不存在，重新初始化...');
+                    updateChartStatus('图表实例不存在，重新初始化...', 'warning');
+                    // 重新初始化图表
+                    setTimeout(() => {
+                        initChart();
+                    }, 500);
+                }
+
+                console.log('=== 强制显示图表完成 ===');
+            }
+
+            // 更新图表状态显示
+            function updateChartStatus(message, type = 'info') {
+                const statusElement = document.getElementById('chartStatus');
+                if (statusElement) {
+                    let icon = 'fas fa-info-circle';
+                    let color = 'var(--tech-text-secondary)';
+
+                    switch (type) {
+                        case 'success':
+                            icon = 'fas fa-check-circle';
+                            color = 'var(--tech-success)';
+                            break;
+                        case 'error':
+                            icon = 'fas fa-exclamation-circle';
+                            color = 'var(--tech-danger)';
+                            break;
+                        case 'warning':
+                            icon = 'fas fa-exclamation-triangle';
+                            color = 'var(--tech-warning)';
+                            break;
+                    }
+
+                    statusElement.innerHTML = `<i class="${icon}"></i> 图表状态: ${message}`;
+                    statusElement.style.color = color;
+                }
+            }
+
+            // 强制显示图表函数
+        </script>
+    </body>
+
+</html>

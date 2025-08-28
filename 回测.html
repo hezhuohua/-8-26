@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+        <title>回测 - 永续合约预测系统</title>
+
+        <!-- CSS框架 -->
+        <link href="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+        <!-- Chart.js 图表库 -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!-- CryptoJS 加密库 -->
+        <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.1.1/crypto-js.min.js"></script>
+
+        <!-- 添加favicon -->
+        <link rel="icon" type="image/x-icon"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+
+        <!-- 共享样式文件 -->
+        <link rel="stylesheet" href="../styles.css">
+
+        <!-- 底部工具栏修复样式 -->
+        <link rel="stylesheet" href="bottom-toolbar-fix.css">
+
+        <!-- 增强版霓虹发光效果样式 -->
+        <link rel="stylesheet" href="enhanced-glow-effects.css">
+    </head>
+
+    <body>
+        <div class="page-container">
+            <div class="container">
+                <div class="header-section">
+                    <h1>回测</h1>
+                    <p>永续合约预测系统 - 回测</p>
+                </div>
+
+                <div id="mainContent">
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-history"></i> 策略回测系统
+                        </h3>
+                        <div class="control-panel">
+                            <div class="control-group">
+                                <label class="control-label tech-font">回测策略</label>
+                                <select id="backtestStrategy" class="form-input tech-font">
+                                    <option value="ma_cross">均线交叉策略</option>
+                                    <option value="rsi_reversal">RSI反转策略</option>
+                                    <option value="bollinger">布林带策略</option>
+                                    <option value="ai_prediction">AI预测策略</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">回测周期</label>
+                                <select id="backtestPeriod" class="form-input tech-font">
+                                    <option value="7d">7天</option>
+                                    <option value="30d">30天</option>
+                                    <option value="90d">90天</option>
+                                    <option value="1y">1年</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">初始资金</label>
+                                <input type="number" id="backtestCapital" class="form-input tech-font"
+                                    placeholder="10000" value="10000">
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">开始回测</label>
+                                <button id="startBacktestBtn" class="tech-btn tech-font">
+                                    <i class="fas fa-play"></i> 运行回测
+                                </button>
+                            </div>
+                        </div>
+                        <div id="backtestResult" class="prediction-result tech-font">
+                            等待回测结果...
+                        </div>
+                    </div>
+
+                    <!-- 回测结果统计 -->
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-chart-area"></i> 回测结果统计
+                        </h3>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; padding: 1rem;">
+                            <div class="accuracy-card">
+                                <div class="accuracy-header tech-font">总收益率</div>
+                                <div class="accuracy-value" id="totalReturn">+24.8%</div>
+                                <div class="accuracy-trend">年化收益</div>
+                            </div>
+                            <div class="accuracy-card">
+                                <div class="accuracy-header tech-font">最大回撤</div>
+                                <div class="accuracy-value" id="maxDrawdown">-8.2%</div>
+                                <div class="accuracy-trend">风险控制</div>
+                            </div>
+                            <div class="accuracy-card">
+                                <div class="accuracy-header tech-font">夏普比率</div>
+                                <div class="accuracy-value" id="sharpeRatio">1.85</div>
+                                <div class="accuracy-trend">风险调整收益</div>
+                            </div>
+                            <div class="accuracy-card">
+                                <div class="accuracy-header tech-font">胜率</div>
+                                <div class="accuracy-value" id="winRate">68.5%</div>
+                                <div class="accuracy-trend">交易胜率</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 风险管理页面 -->
+            </div>
+        </div>
+        </div>
+
+        <!-- 底部工具栏 -->
+        <nav class="bottom-toolbar">
+            <div class="bottom-toolbar-container">
+                <div class="bottom-toolbar-item" id="toolbarDashboardBtn">
+                    <i class="fas fa-tachometer-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">仪表盘</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarPredictionBtn">
+                    <i class="fas fa-robot bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">AI预测</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMarketBtn">
+                    <i class="fas fa-chart-bar bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">市场</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMembershipBtn">
+                    <i class="fas fa-gem bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">会员</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarTradingBtn">
+                    <i class="font-awesome fa-exchange-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">交易</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMoreBtn">
+                    <i class="fas fa-ellipsis-h bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">更多</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 共享脚本文件 -->
+        <script src="../scripts.js"></script>
+    </body>
+
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+        <title>风险控制 - 永续合约预测系统</title>
+
+        <!-- CSS框架 -->
+        <link href="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+        <!-- Chart.js 图表库 -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!-- CryptoJS 加密库 -->
+        <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.1.1/crypto-js.min.js"></script>
+
+        <!-- 添加favicon -->
+        <link rel="icon" type="image/x-icon"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+
+        <!-- 共享样式文件 -->
+        <link rel="stylesheet" href="../styles.css">
+
+        <!-- 底部工具栏修复样式 -->
+        <link rel="stylesheet" href="bottom-toolbar-fix.css">
+
+        <!-- 增强版霓虹发光效果样式 -->
+        <link rel="stylesheet" href="enhanced-glow-effects.css">
+    </head>
+
+    <body>
+        <div class="page-container">
+            <div class="container">
+                <div class="header-section">
+                    <h1>风险控制</h1>
+                    <p>永续合约预测系统 - 风险控制</p>
+                </div>
+
+                <div id="mainContent">
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-shield-alt"></i> 风险管理中心
+                        </h3>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; padding: 1rem;">
+                            <div class="indicator-card">
+                                <div class="indicator-header tech-font">
+                                    <i class="fas fa-exclamation-triangle"></i> 风险等级
+                                </div>
+                                <div class="indicator-value" id="riskLevel" style="color: var(--tech-warning);">中等风险
+                                </div>
+                                <div class="indicator-status" id="riskStatus">需要关注</div>
+                            </div>
+                            <div class="indicator-card">
+                                <div class="indicator-header tech-font">
+                                    <i class="fas fa-percentage"></i> 仓位使用率
+                                </div>
+                                <div class="indicator-value" id="positionUsage">45.2%</div>
+                                <div class="indicator-status" id="positionStatus">安全范围</div>
+                            </div>
+                            <div class="indicator-card">
+                                <div class="indicator-header tech-font">
+                                    <i class="fas fa-chart-line"></i> 杠杆倍数
+                                </div>
+                                <div class="indicator-value" id="leverageRatio">5x</div>
+                                <div class="indicator-status" id="leverageStatus">适中</div>
+                            </div>
+                            <div class="indicator-card">
+                                <div class="indicator-header tech-font">
+                                    <i class="fas fa-dollar-sign"></i> 可用保证金
+                                </div>
+                                <div class="indicator-value" id="availableMargin">$5,480</div>
+                                <div class="indicator-status" id="marginStatus">充足</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 风险控制设置 -->
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-sliders-h"></i> 风险控制设置
+                        </h3>
+                        <div class="control-panel">
+                            <div class="control-group">
+                                <label class="control-label tech-font">止损比例</label>
+                                <input type="number" id="stopLossPercent" class="form-input tech-font" placeholder="5"
+                                    value="5">
+                                <span style="color: var(--tech-text-secondary); font-size: 0.8rem;">%</span>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">止盈比例</label>
+                                <input type="number" id="takeProfitPercent" class="form-input tech-font"
+                                    placeholder="10" value="10">
+                                <span style="color: var(--tech-text-secondary); font-size: 0.8rem;">%</span>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">最大仓位</label>
+                                <input type="number" id="maxPosition" class="form-input tech-font" placeholder="50"
+                                    value="50">
+                                <span style="color: var(--tech-text-secondary); font-size: 0.8rem;">%</span>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">应用设置</label>
+                                <button id="applyRiskSettingsBtn" class="tech-btn tech-font">
+                                    <i class="fas fa-check"></i> 应用设置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 交易记录页面 -->
+            </div>
+        </div>
+        </div>
+
+        <!-- 底部工具栏 -->
+        <nav class="bottom-toolbar">
+            <div class="bottom-toolbar-container">
+                <div class="bottom-toolbar-item" id="toolbarDashboardBtn">
+                    <i class="fas fa-tachometer-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">仪表盘</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarPredictionBtn">
+                    <i class="fas fa-robot bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">AI预测</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMarketBtn">
+                    <i class="fas fa-chart-bar bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">市场</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMembershipBtn">
+                    <i class="fas fa-gem bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">会员</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarTradingBtn">
+                    <i class="font-awesome fa-exchange-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">交易</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMoreBtn">
+                    <i class="fas fa-ellipsis-h bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">更多</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 共享脚本文件 -->
+        <script src="../script.js"></script>
+    </body>
+
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+        <title>交易记录 - 永续合约预测系统</title>
+
+        <!-- CSS框架 -->
+        <link href="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+        <!-- Chart.js 图表库 -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!-- CryptoJS 加密库 -->
+        <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.1.1/crypto-js.min.js"></script>
+
+        <!-- 添加favicon -->
+        <link rel="icon" type="image/x-icon"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+
+        <!-- 共享样式文件 -->
+        <link rel="stylesheet" href="../styles.css">
+
+        <!-- 底部工具栏修复样式 -->
+        <link rel="stylesheet" href="bottom-toolbar-fix.css">
+
+        <!-- 增强版霓虹发光效果样式 -->
+        <link rel="stylesheet" href="enhanced-glow-effects.css">
+    </head>
+
+    <body>
+        <div class="page-container">
+            <div class="container">
+                <div class="header-section">
+                    <h1>交易记录</h1>
+                    <p>永续合约预测系统 - 交易记录</p>
+                </div>
+
+                <div id="mainContent">
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-clipboard-list"></i> 交易记录
+                        </h3>
+                        <div class="control-panel">
+                            <div class="control-group">
+                                <label class="control-label tech-font">记录类型</label>
+                                <select id="recordType" class="form-input tech-font">
+                                    <option value="all">全部记录</option>
+                                    <option value="buy">买入记录</option>
+                                    <option value="sell">卖出记录</option>
+                                    <option value="profit">盈利记录</option>
+                                    <option value="loss">亏损记录</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">时间范围</label>
+                                <select id="recordTimeRange" class="form-input tech-font">
+                                    <option value="today">今天</option>
+                                    <option value="week">本周</option>
+                                    <option value="month">本月</option>
+                                    <option value="all">全部</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">刷新记录</label>
+                                <button id="refreshRecordsBtn" class="tech-btn tech-font">
+                                    <i class="fas fa-sync-alt"></i> 刷新
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 交易统计 -->
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-chart-pie"></i> 交易统计
+                        </h3>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; padding: 1rem;">
+                            <div class="accuracy-card">
+                                <div class="accuracy-header tech-font">总交易次数</div>
+                                <div class="accuracy-value" id="totalTrades">342</div>
+                                <div class="accuracy-trend">累计交易</div>
+                            </div>
+                            <div class="accuracy-card">
+                                <div class="accuracy-header tech-font">盈利交易</div>
+                                <div class="accuracy-value" id="profitTrades">234</div>
+                                <div class="accuracy-trend" style="color: var(--tech-success);">68.4%</div>
+                            </div>
+                            <div class="accuracy-card">
+                                <div class="accuracy-header tech-font">亏损交易</div>
+                                <div class="accuracy-value" id="lossTrades">108</div>
+                                <div class="accuracy-trend" style="color: var(--tech-danger);">31.6%</div>
+                            </div>
+                            <div class="accuracy-card">
+                                <div class="accuracy-header tech-font">净收益</div>
+                                <div class="accuracy-value" id="netProfit" style="color: var(--tech-success);">
+                                    +$2,845
+                                </div>
+                                <div class="accuracy-trend">总盈亏</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 最近交易记录 -->
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-list"></i> 最近交易记录
+                        </h3>
+                        <div style="padding: 1rem;">
+                            <div
+                                style="background: rgba(17, 17, 42, 0.5); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <span class="tech-font" style="color: var(--tech-blue);">2025-08-24
+                                        15:45</span>
+                                    <span class="tech-font" style="color: var(--tech-success);">+$89.50</span>
+                                </div>
+                                <div style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                    BTC/USDT - 买入 - 0.002 BTC @ $43,250
+                                </div>
+                            </div>
+                            <div
+                                style="background: rgba(17, 17, 42, 0.5); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <span class="tech-font" style="color: var(--tech-blue);">2025-08-24
+                                        14:30</span>
+                                    <span class="tech-font" style="color: var(--tech-danger);">-$32.80</span>
+                                </div>
+                                <div style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                    ETH/USDT - 卖出 - 0.05 ETH @ $2,680
+                                </div>
+                            </div>
+                            <div
+                                style="background: rgba(17, 17, 42, 0.5); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <span class="tech-font" style="color: var(--tech-blue);">2025-08-24
+                                        13:15</span>
+                                    <span class="tech-font" style="color: var(--tech-success);">+$156.20</span>
+                                </div>
+                                <div style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                    BTC/USDT - 卖出 - 0.003 BTC @ $43,180
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 设置中心页面 -->
+            </div>
+        </div>
+        </div>
+
+        <!-- 底部工具栏 -->
+        <nav class="bottom-toolbar">
+            <div class="bottom-toolbar-container">
+                <div class="bottom-toolbar-item" id="toolbarDashboardBtn">
+                    <i class="fas fa-tachometer-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">仪表盘</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarPredictionBtn">
+                    <i class="fas fa-robot bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">AI预测</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMarketBtn">
+                    <i class="fas fa-chart-bar bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">市场</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMembershipBtn">
+                    <i class="fas fa-gem bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">会员</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarTradingBtn">
+                    <i class="font-awesome fa-exchange-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">交易</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMoreBtn">
+                    <i class="fas fa-ellipsis-h bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">更多</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 共享脚本文件 -->
+        <script src="../scripts.js"></script>
+    </body>
+
+</html>

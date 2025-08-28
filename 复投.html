@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+        <title>复投 - 永续合约预测系统</title>
+
+        <!-- CSS框架 -->
+        <link href="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+        <!-- Chart.js 图表库 -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!-- CryptoJS 加密库 -->
+        <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.1.1/crypto-js.min.js"></script>
+
+        <!-- 添加favicon -->
+        <link rel="icon" type="image/x-icon"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+
+        <!-- 共享样式文件 -->
+        <link rel="stylesheet" href="../styles.css">
+
+        <!-- 增强版霓虹发光效果样式 -->
+        <link rel="stylesheet" href="enhanced-glow-effects.css">
+
+        <!-- 底部工具栏修复样式 -->
+        <link rel="stylesheet" href="bottom-toolbar-fix.css">
+
+        <!-- 内联样式修复外框边角 -->
+        <style>
+            /* 修复外框边角样式 */
+            .tech-panel {
+                border-radius: 12px !important;
+                border: 2px solid var(--tech-blue) !important;
+                box-shadow: 0 0 20px rgba(0, 123, 255, 0.3),
+                    0 0 40px rgba(0, 123, 255, 0.1) !important;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .tech-panel::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                border-radius: 12px;
+                background: linear-gradient(45deg,
+                        rgba(0, 123, 255, 0.1),
+                        rgba(0, 123, 255, 0.05),
+                        rgba(0, 123, 255, 0.1));
+                pointer-events: none;
+            }
+
+            /* 指标卡片圆角修复 */
+            .indicator-card {
+                border-radius: 10px !important;
+                border: 1px solid var(--tech-blue) !important;
+                box-shadow: 0 0 15px rgba(0, 123, 255, 0.2) !important;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .indicator-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                border-radius: 10px;
+                background: linear-gradient(135deg,
+                        rgba(0, 123, 255, 0.1),
+                        rgba(0, 123, 255, 0.05));
+                pointer-events: none;
+            }
+
+            /* 准确率卡片圆角修复 */
+            .accuracy-card {
+                border-radius: 10px !important;
+                border: 1px solid var(--tech-blue) !important;
+                box-shadow: 0 0 15px rgba(0, 123, 255, 0.2) !important;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .accuracy-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                border-radius: 10px;
+                background: linear-gradient(135deg,
+                        rgba(0, 123, 255, 0.1),
+                        rgba(0, 123, 255, 0.05));
+                pointer-events: none;
+            }
+
+            /* 历史记录条目圆角修复 */
+            .tech-panel .tech-panel>div[style*="background: rgba(17, 17, 42, 0.5)"] {
+                border-radius: 8px !important;
+                border: 1px solid rgba(0, 123, 255, 0.3) !important;
+                box-shadow: 0 0 10px rgba(0, 123, 255, 0.1) !important;
+            }
+
+            /* 风险提示框圆角修复 */
+            .tech-panel div[style*="background: rgba(255, 193, 7, 0.1)"] {
+                border-radius: 8px !important;
+                border: 1px solid var(--tech-warning) !important;
+                box-shadow: 0 0 15px rgba(255, 193, 7, 0.2) !important;
+            }
+
+            /* 控制面板圆角修复 */
+            .control-panel {
+                border-radius: 8px !important;
+                padding: 1.5rem !important;
+                background: rgba(0, 123, 255, 0.05) !important;
+                border: 1px solid rgba(0, 123, 255, 0.2) !important;
+            }
+
+            /* 表单输入框圆角修复 */
+            .form-input {
+                border-radius: 6px !important;
+                border: 1px solid var(--tech-blue) !important;
+                box-shadow: 0 0 8px rgba(0, 123, 255, 0.1) !important;
+            }
+
+            /* 按钮圆角修复 */
+            .tech-btn {
+                border-radius: 6px !important;
+                border: 1px solid var(--tech-blue) !important;
+                box-shadow: 0 0 10px rgba(0, 123, 255, 0.2) !important;
+            }
+
+            /* 网格布局容器圆角修复 */
+            .tech-panel div[style*="grid-template-columns"] {
+                border-radius: 8px !important;
+                padding: 1rem !important;
+            }
+
+            /* 增强发光效果 */
+            .glow {
+                animation: glowPulse 3s ease-in-out infinite alternate;
+            }
+
+            @keyframes glowPulse {
+                0% {
+                    box-shadow: 0 0 20px rgba(0, 123, 255, 0.3),
+                        0 0 40px rgba(0, 123, 255, 0.1);
+                }
+
+                100% {
+                    box-shadow: 0 0 25px rgba(0, 123, 255, 0.4),
+                        0 0 50px rgba(0, 123, 255, 0.15);
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="page-container">
+            <div class="container">
+                <div class="header-section">
+                    <h1>复投</h1>
+                    <p>永续合约预测系统 - 复投</p>
+                </div>
+
+                <div id="mainContent">
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-recycle"></i> 智能复投系统
+                        </h3>
+                        <div class="control-panel">
+                            <div class="control-group">
+                                <label class="control-label tech-font">复投模式</label>
+                                <select id="reinvestMode" class="form-input tech-font">
+                                    <option value="auto">自动复投</option>
+                                    <option value="manual">手动复投</option>
+                                    <option value="smart">智能复投</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">复投频率</label>
+                                <select id="reinvestFrequency" class="form-input tech-font">
+                                    <option value="1h">每小时</option>
+                                    <option value="4h">每4小时</option>
+                                    <option value="1d">每天</option>
+                                    <option value="1w">每周</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">复投金额</label>
+                                <input type="number" id="reinvestAmount" class="form-input tech-font"
+                                    placeholder="请输入复投金额">
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">复投开始</label>
+                                <button id="startReinvestBtn" class="tech-btn tech-font">
+                                    <i class="fas fa-play"></i> 开始复投
+                                </button>
+                            </div>
+                        </div>
+                        <div id="reinvestStatus" class="prediction-result tech-font">
+                            智能复投系统已启动。
+                        </div>
+                    </div>
+
+                    <!-- 复投策略配置 -->
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-cogs"></i> 复投策略配置
+                        </h3>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; padding: 1rem;">
+                            <div class="indicator-card">
+                                <div class="indicator-header tech-font">
+                                    <i class="fas fa-percentage"></i> 复投比例
+                                </div>
+                                <div class="indicator-value" id="reinvestRatio">80%</div>
+                                <div class="indicator-status" id="ratioStatus">收益复投</div>
+                            </div>
+                            <div class="indicator-card">
+                                <div class="indicator-header tech-font">
+                                    <i class="fas fa-chart-line"></i> 复投次数
+                                </div>
+                                <div class="indicator-value" id="reinvestCount">156</div>
+                                <div class="indicator-status" id="countStatus">累计复投</div>
+                            </div>
+                            <div class="indicator-card">
+                                <div class="indicator-header tech-font">
+                                    <i class="fas fa-dollar-sign"></i> 复投总额
+                                </div>
+                                <div class="indicator-value" id="totalReinvest">$12,450</div>
+                                <div class="indicator-status" id="totalStatus">已复投</div>
+                            </div>
+                            <div class="indicator-card">
+                                <div class="indicator-header tech-font">
+                                    <i class="fas fa-rocket"></i> 复投收益
+                                </div>
+                                <div class="indicator-value" id="reinvestProfit">$3,280</div>
+                                <div class="indicator-status" id="profitStatus">+26.3%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 复投历史记录 -->
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-history"></i> 复投历史记录
+                        </h3>
+                        <div style="padding: 1rem;">
+                            <div
+                                style="background: rgba(17, 17, 42, 0.5); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <span class="tech-font" style="color: var(--tech-blue);">2025-08-24
+                                        14:30</span>
+                                    <span class="tech-font" style="color: var(--tech-success);">+$125.50</span>
+                                </div>
+                                <div style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                    自动复投 - BTC/USDT - 收益复投
+                                </div>
+                            </div>
+                            <div
+                                style="background: rgba(17, 17, 42, 0.5); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <span class="tech-font" style="color: var(--tech-blue);">2025-08-24
+                                        10:30</span>
+                                    <span class="tech-font" style="color: var(--tech-success);">+$98.75</span>
+                                </div>
+                                <div style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                    智能复投 - ETH/USDT - 收益复投
+                                </div>
+                            </div>
+                            <div
+                                style="background: rgba(17, 17, 42, 0.5); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <span class="tech-font" style="color: var(--tech-blue);">2025-08-24
+                                        06:30</span>
+                                    <span class="tech-font" style="color: var(--tech-success);">+$156.20</span>
+                                </div>
+                                <div style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                    自动复投 - BTC/USDT - 收益复投
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 复投风险控制 -->
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-shield-alt"></i> 复投风险控制
+                        </h3>
+                        <div style="padding: 1rem;">
+                            <div
+                                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                                <div class="accuracy-card">
+                                    <div class="accuracy-header tech-font">最大复投金额</div>
+                                    <div class="accuracy-value" id="maxReinvest">$5,000</div>
+                                    <div class="accuracy-trend">安全限额</div>
+                                </div>
+                                <div class="accuracy-card">
+                                    <div class="accuracy-header tech-font">单次复投上限</div>
+                                    <div class="accuracy-value" id="singleLimit">$500</div>
+                                    <div class="accuracy-trend">风险控制</div>
+                                </div>
+                                <div class="accuracy-card">
+                                    <div class="accuracy-header tech-font">复投成功率</div>
+                                    <div class="accuracy-value" id="reinvestSuccess">94.2%</div>
+                                    <div class="accuracy-trend">↗ +1.8%</div>
+                                </div>
+                            </div>
+                            <div
+                                style="background: rgba(255, 193, 7, 0.1); border: 1px solid var(--tech-warning); border-radius: 8px; padding: 1rem;">
+                                <h4 class="tech-font" style="color: var(--tech-warning); margin-bottom: 0.5rem;">
+                                    <i class="fas fa-exclamation-triangle"></i> 复投风险提示
+                                </h4>
+                                <p style="color: var(--tech-text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                                    • 复投会增加投资风险，请根据自身承受能力设置复投金额
+                                </p>
+                                <p style="color: var(--tech-text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                                    • 系统会自动控制单次复投金额，避免过度风险
+                                </p>
+                                <p style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                    • 建议定期检查复投策略，及时调整参数
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 登录页面 -->
+            </div>
+        </div>
+        </div>
+
+        <!-- 底部工具栏 -->
+        <nav class="bottom-toolbar">
+            <div class="bottom-toolbar-container">
+                <div class="bottom-toolbar-item" id="toolbarDashboardBtn">
+                    <i class="fas fa-tachometer-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">仪表盘</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarPredictionBtn">
+                    <i class="fas fa-robot bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">AI预测</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMarketBtn">
+                    <i class="fas fa-chart-bar bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">市场</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMembershipBtn">
+                    <i class="fas fa-gem bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">会员</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarTradingBtn">
+                    <i class="font-awesome fa-exchange-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">交易</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMoreBtn">
+                    <i class="fas fa-ellipsis-h bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">更多</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 共享脚本文件 -->
+        <script src="../scripts.js"></script>
+    </body>
+
+</html>

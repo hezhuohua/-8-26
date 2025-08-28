@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+        <title>更多 - 永续合约预测系统</title>
+
+        <!-- CSS框架 -->
+        <link href="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+        <!-- Chart.js 图表库 -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!-- CryptoJS 加密库 -->
+        <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.1.1/crypto-js.min.js"></script>
+
+        <!-- 添加favicon -->
+        <link rel="icon" type="image/x-icon"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+
+        <!-- 共享样式文件 -->
+        <link rel="stylesheet" href="../styles.css">
+        <!-- 扫描特效样式 -->
+        <link rel="stylesheet" href="scan-effect.css">
+        <!-- 增强版扫描特效样式 -->
+        <link rel="stylesheet" href="scan-effect-enhanced.css">
+
+        <!-- 增强版霓虹发光效果样式 -->
+        <link rel="stylesheet" href="enhanced-glow-effects.css">
+
+        <!-- 底部工具栏修复样式 -->
+        <link rel="stylesheet" href="bottom-toolbar-fix.css">
+
+        <!-- 内联样式 - 修复底部工具栏定位 -->
+        <style>
+            /* 修复底部工具栏定位 */
+            .bottom-toolbar {
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                background: rgba(0, 0, 0, 0.9) !important;
+                border-top: 1px solid rgba(0, 243, 255, 0.3) !important;
+                z-index: 1000 !important;
+                backdrop-filter: blur(10px);
+            }
+
+            /* 确保底部工具栏容器样式正确 */
+            .bottom-toolbar-container {
+                display: flex !important;
+                justify-content: space-around !important;
+                align-items: center !important;
+                padding: 0.5rem !important;
+            }
+
+            /* 确保底部工具栏项目样式正确 */
+            .bottom-toolbar-item {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                gap: 0.25rem !important;
+                padding: 0.5rem !important;
+                cursor: pointer !important;
+                transition: all 0.3s ease !important;
+                border-radius: 8px !important;
+                min-width: 60px !important;
+            }
+
+            .bottom-toolbar-item:hover {
+                background: rgba(0, 243, 255, 0.1) !important;
+                transform: translateY(-2px) !important;
+            }
+
+            .bottom-toolbar-item.active {
+                background: rgba(0, 243, 255, 0.2) !important;
+                color: var(--tech-blue) !important;
+            }
+
+            .bottom-toolbar-icon {
+                font-size: 1.2rem !important;
+                color: var(--tech-text-secondary) !important;
+            }
+
+            .bottom-toolbar-item:hover .bottom-toolbar-icon,
+            .bottom-toolbar-item.active .bottom-toolbar-icon {
+                color: var(--tech-blue) !important;
+            }
+
+            .bottom-toolbar-label {
+                font-size: 0.7rem !important;
+                color: var(--tech-text-secondary) !important;
+                text-align: center !important;
+            }
+
+            .bottom-toolbar-item:hover .bottom-toolbar-label,
+            .bottom-toolbar-item.active .bottom-toolbar-label {
+                color: var(--tech-blue) !important;
+            }
+
+            /* 为页面内容添加底部padding，避免被底部工具栏遮挡 */
+            .page-container {
+                padding-bottom: 5rem !important;
+            }
+
+            .container {
+                padding-bottom: 5rem !important;
+            }
+
+            /* 更多功能网格布局样式 */
+            .more-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                gap: 1rem;
+                padding: 1rem;
+                max-width: 100%;
+            }
+
+            /* 更多功能项目样式 */
+            .more-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 1.5rem 1rem;
+                background: rgba(42, 42, 42, 0.8);
+                border: 2px solid var(--tech-blue);
+                border-radius: 16px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                text-align: center;
+                min-height: 120px;
+                position: relative;
+                overflow: hidden;
+                box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+            }
+
+            .more-item::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(45deg, transparent 30%, rgba(0, 243, 255, 0.1) 50%, transparent 70%);
+                animation: shimmer 4s infinite;
+                z-index: 0;
+            }
+
+            .more-item:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
+                border-color: var(--tech-blue);
+                background: rgba(42, 42, 42, 0.9);
+            }
+
+            .more-item:hover::before {
+                background: linear-gradient(45deg, transparent 30%, rgba(0, 243, 255, 0.2) 50%, transparent 70%);
+            }
+
+            .more-icon {
+                font-size: 2rem;
+                color: var(--tech-blue);
+                margin-bottom: 0.5rem;
+                z-index: 1;
+                position: relative;
+            }
+
+            .more-label {
+                font-size: 0.9rem;
+                color: var(--tech-text);
+                font-weight: 500;
+                z-index: 1;
+                position: relative;
+            }
+
+            .more-item:hover .more-icon {
+                color: var(--tech-blue);
+                transform: scale(1.1);
+            }
+
+            .more-item:hover .more-label {
+                color: var(--tech-blue);
+            }
+
+            /* 响应式网格调整 */
+            @media (max-width: 768px) {
+                .more-grid {
+                    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+                    gap: 0.75rem;
+                    padding: 0.75rem;
+                }
+
+                .more-item {
+                    padding: 1rem 0.75rem;
+                    min-height: 100px;
+                }
+
+                .more-icon {
+                    font-size: 1.5rem;
+                }
+
+                .more-label {
+                    font-size: 0.8rem;
+                }
+            }
+
+            @media (max-width: 480px) {
+                .more-grid {
+                    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+                    gap: 0.5rem;
+                    padding: 0.5rem;
+                }
+
+                .more-item {
+                    padding: 0.75rem 0.5rem;
+                    min-height: 80px;
+                }
+
+                .more-icon {
+                    font-size: 1.25rem;
+                }
+
+                .more-label {
+                    font-size: 0.7rem;
+                }
+            }
+
+            /* 扫描线动画 */
+            @keyframes shimmer {
+                0% {
+                    transform: translateX(-100%) translateY(-100%);
+                }
+
+                100% {
+                    transform: translateX(100%) translateY(100%);
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="page-container">
+            <div class="container">
+                <div class="header-section">
+                    <h1>更多</h1>
+                    <p>永续合约预测系统 - 更多</p>
+                </div>
+
+                <div id="mainContent">
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-ellipsis-h"></i> 更多功能
+                        </h3>
+                        <div class="more-grid">
+                            <div class="more-item" id="moreRecordsBtn">
+                                <i class="fas fa-clipboard-list more-icon"></i>
+                                <span class="more-label">交易记录</span>
+                            </div>
+                            <div class="more-item" id="moreSettingsBtn">
+                                <i class="fas fa-cog more-icon"></i>
+                                <span class="more-label">设置</span>
+                            </div>
+                            <div class="more-item" id="moreProfitBtn">
+                                <i class="fas fa-chart-pie more-icon"></i>
+                                <span class="more-label">分润</span>
+                            </div>
+                            <div class="more-item" id="moreDepositBtn">
+                                <i class="fas fa-wallet more-icon"></i>
+                                <span class="more-label">入金</span>
+                            </div>
+                            <div class="more-item" id="moreRechargeBtn">
+                                <i class="fas fa-credit-card more-icon"></i>
+                                <span class="more-label">充值</span>
+                            </div>
+                            <div class="more-item" id="moreEarningsBtn">
+                                <i class="fas fa-coins more-icon"></i>
+                                <span class="more-label">收益</span>
+                            </div>
+                            <div class="more-item" id="moreReinvestBtn">
+                                <i class="fas fa-sync-alt more-icon"></i>
+                                <span class="more-label">复投</span>
+                            </div>
+                            <div class="more-item" id="moreBacktestBtn">
+                                <i class="fas fa-chart-line more-icon"></i>
+                                <span class="more-label">回测</span>
+                            </div>
+                            <div class="more-item" id="moreRiskControlBtn">
+                                <i class="fas fa-shield-alt more-icon"></i>
+                                <span class="more-label">风险控制</span>
+                            </div>
+                            <div class="more-item" id="moreLoginBtn">
+                                <i class="fas fa-sign-in-alt more-icon"></i>
+                                <span class="more-label">登录</span>
+                            </div>
+                            <div class="more-item" id="moreDashboardBtn">
+                                <i class="fas fa-tachometer-alt more-icon"></i>
+                                <span class="more-label">仪表盘</span>
+                            </div>
+                            <div class="more-item" id="morePredictionBtn">
+                                <i class="fas fa-robot more-icon"></i>
+                                <span class="more-label">AI预测</span>
+                            </div>
+                            <div class="more-item" id="moreMarketBtn">
+                                <i class="fas fa-chart-bar more-icon"></i>
+                                <span class="more-label">市场</span>
+                            </div>
+                            <div class="more-item" id="moreMembershipBtn">
+                                <i class="fas fa-gem more-icon"></i>
+                                <span class="more-label">会员</span>
+                            </div>
+                            <div class="more-item" id="moreTradingBtn">
+                                <i class="fas fa-exchange-alt more-icon"></i>
+                                <span class="more-label">交易</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 交易页面 -->
+            </div>
+        </div>
+        </div>
+
+        <!-- 底部工具栏 -->
+        <nav class="bottom-toolbar">
+            <div class="bottom-toolbar-container">
+                <div class="bottom-toolbar-item" id="toolbarDashboardBtn">
+                    <i class="fas fa-tachometer-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">仪表盘</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarPredictionBtn">
+                    <i class="fas fa-robot bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">AI预测</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMarketBtn">
+                    <i class="fas fa-chart-bar bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">市场</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMembershipBtn">
+                    <i class="fas fa-gem bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">会员</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarTradingBtn">
+                    <i class="font-awesome fa-exchange-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">交易</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMoreBtn">
+                    <i class="fas fa-ellipsis-h bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">更多</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 共享脚本文件 -->
+        <script src="../scripts.js"></script>
+
+        <!-- 更多功能按钮事件处理 -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                // 交易记录按钮
+                document.getElementById('moreRecordsBtn').addEventListener('click', function () {
+                    window.location.href = '交易记录.html';
+                });
+
+                // 设置按钮
+                document.getElementById('moreSettingsBtn').addEventListener('click', function () {
+                    window.location.href = '设置.html';
+                });
+
+                // 分润按钮
+                document.getElementById('moreProfitBtn').addEventListener('click', function () {
+                    // 可以跳转到分润页面或显示分润信息
+                    alert('分润功能开发中...');
+                });
+
+                // 入金按钮
+                document.getElementById('moreDepositBtn').addEventListener('click', function () {
+                    // 可以跳转到入金页面或显示入金信息
+                    alert('入金功能开发中...');
+                });
+
+                // 充值按钮
+                document.getElementById('moreRechargeBtn').addEventListener('click', function () {
+                    window.location.href = '充值.html';
+                });
+
+                // 收益按钮
+                document.getElementById('moreEarningsBtn').addEventListener('click', function () {
+                    window.location.href = '收益.html';
+                });
+
+                // 复投按钮
+                document.getElementById('moreReinvestBtn').addEventListener('click', function () {
+                    window.location.href = '复投.html';
+                });
+
+                // 回测按钮
+                document.getElementById('moreBacktestBtn').addEventListener('click', function () {
+                    window.location.href = '回测.html';
+                });
+
+                // 风险控制按钮
+                document.getElementById('moreRiskControlBtn').addEventListener('click', function () {
+                    window.location.href = '风险控制.html';
+                });
+
+                // 登录按钮
+                document.getElementById('moreLoginBtn').addEventListener('click', function () {
+                    window.location.href = '登录.html';
+                });
+
+                // 仪表盘按钮
+                document.getElementById('moreDashboardBtn').addEventListener('click', function () {
+                    window.location.href = '仪表盘.html';
+                });
+
+                // AI预测按钮
+                document.getElementById('morePredictionBtn').addEventListener('click', function () {
+                    window.location.href = 'AI预测.html';
+                });
+
+                // 市场按钮
+                document.getElementById('moreMarketBtn').addEventListener('click', function () {
+                    window.location.href = '市场.html';
+                });
+
+                // 会员按钮
+                document.getElementById('moreMembershipBtn').addEventListener('click', function () {
+                    window.location.href = '会员.html';
+                });
+
+                // 交易按钮
+                document.getElementById('moreTradingBtn').addEventListener('click', function () {
+                    window.location.href = '交易.html';
+                });
+
+                // 底部工具栏按钮事件
+                document.getElementById('toolbarDashboardBtn').addEventListener('click', function () {
+                    window.location.href = '仪表盘.html';
+                });
+
+                document.getElementById('toolbarPredictionBtn').addEventListener('click', function () {
+                    window.location.href = 'AI预测.html';
+                });
+
+                document.getElementById('toolbarMarketBtn').addEventListener('click', function () {
+                    window.location.href = '市场.html';
+                });
+
+                document.getElementById('toolbarMembershipBtn').addEventListener('click', function () {
+                    window.location.href = '会员.html';
+                });
+
+                document.getElementById('toolbarTradingBtn').addEventListener('click', function () {
+                    window.location.href = '交易.html';
+                });
+
+                document.getElementById('toolbarMoreBtn').addEventListener('click', function () {
+                    // 当前页面，不需要跳转
+                    console.log('当前已在更多页面');
+                });
+            });
+        </script>
+    </body>
+
+</html>

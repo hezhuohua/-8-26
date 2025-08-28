@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+        <title>会员 - 永续合约预测系统</title>
+
+        <!-- CSS框架 -->
+        <link href="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+        <!-- Chart.js 图表库 -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!-- CryptoJS 加密库 -->
+        <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.1.1/crypto-js.min.js"></script>
+
+        <!-- 添加favicon -->
+        <link rel="icon" type="image/x-icon"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+
+        <!-- 共享样式文件 -->
+        <link rel="stylesheet" href="../styles.css">
+        <!-- 扫描特效样式 -->
+        <link rel="stylesheet" href="scan-effect.css">
+        <!-- 增强版扫描特效样式 -->
+        <link rel="stylesheet" href="scan-effect-enhanced.css">
+
+        <!-- 增强版霓虹发光效果样式 -->
+        <link rel="stylesheet" href="enhanced-glow-effects.css">
+
+        <!-- 底部工具栏修复样式 -->
+        <link rel="stylesheet" href="bottom-toolbar-fix.css">
+
+        <!-- 内联样式 - 修复底部工具栏定位 -->
+        <style>
+            /* 修复底部工具栏定位 */
+            .bottom-toolbar {
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                background: rgba(0, 0, 0, 0.9) !important;
+                border-top: 1px solid rgba(0, 243, 255, 0.3) !important;
+                z-index: 1000 !important;
+                backdrop-filter: blur(10px);
+            }
+
+            /* 确保底部工具栏容器样式正确 */
+            .bottom-toolbar-container {
+                display: flex !important;
+                justify-content: space-around !important;
+                align-items: center !important;
+                padding: 0.5rem !important;
+            }
+
+            /* 确保底部工具栏项目样式正确 */
+            .bottom-toolbar-item {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                gap: 0.25rem !important;
+                padding: 0.5rem !important;
+                cursor: pointer !important;
+                transition: all 0.3s ease !important;
+                border-radius: 8px !important;
+                min-width: 60px !important;
+            }
+
+            .bottom-toolbar-item:hover {
+                background: rgba(0, 243, 255, 0.1) !important;
+                transform: translateY(-2px) !important;
+            }
+
+            .bottom-toolbar-item.active {
+                background: rgba(0, 243, 255, 0.2) !important;
+                color: var(--tech-blue) !important;
+            }
+
+            .bottom-toolbar-icon {
+                font-size: 1.2rem !important;
+                color: var(--tech-text-secondary) !important;
+            }
+
+            .bottom-toolbar-item:hover .bottom-toolbar-icon,
+            .bottom-toolbar-item.active .bottom-toolbar-icon {
+                color: var(--tech-blue) !important;
+            }
+
+            .bottom-toolbar-label {
+                font-size: 0.7rem !important;
+                color: var(--tech-text-secondary) !important;
+                text-align: center !important;
+            }
+
+            .bottom-toolbar-item:hover .bottom-toolbar-label,
+            .bottom-toolbar-item.active .bottom-toolbar-label {
+                color: var(--tech-blue) !important;
+            }
+
+            /* 为页面内容添加底部padding，避免被底部工具栏遮挡 */
+            .page-container {
+                padding-bottom: 5rem !important;
+            }
+
+            .container {
+                padding-bottom: 5rem !important;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="page-container">
+            <div class="container">
+                <div class="header-section">
+                    <h1>会员</h1>
+                    <p>永续合约预测系统 - 会员</p>
+                </div>
+
+                <div id="mainContent">
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-gem"></i> 会员中心
+                        </h3>
+                        <div style="text-align: center; padding: 2rem;">
+                            <div class="tech-panel" style="max-width: 400px; margin: 0 auto;">
+                                <h4 class="tech-font" style="color: var(--tech-blue); margin-bottom: 1rem;">
+                                    当前会员等级
+                                </h4>
+                                <div style="font-size: 2rem; color: var(--tech-purple); margin-bottom: 1rem;">
+                                    <i class="fas fa-crown"></i> 高级会员
+                                </div>
+                                <p style="color: var(--tech-text-secondary); margin-bottom: 1rem;">
+                                    有效期至: 2025年12月31日
+                                </p>
+                                <button id="renewMembershipBtn" class="tech-btn tech-font" style="margin: 0.5rem;">
+                                    <i class="fas fa-credit-card"></i> 续费会员
+                                </button>
+                                <button id="inviteFriendBtn" class="tech-btn tech-font" style="margin: 0.5rem;">
+                                    <i class="fas fa-gift"></i> 邀请好友
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- USDT收款通道 -->
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-wallet"></i> USDT收款通道
+                        </h3>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; padding: 1rem;">
+                            <!-- BNB通道 -->
+                            <div class="tech-panel" style="border: 1px solid var(--tech-blue);">
+                                <h4 class="tech-font"
+                                    style="text-align: center; color: var(--tech-blue); margin-bottom: 1rem;">
+                                    <i class="fab fa-bitcoin"></i> BNB通道
+                                </h4>
+                                <div style="text-align: center; margin-bottom: 1rem;">
+                                    <div
+                                        style="background: rgba(0, 243, 255, 0.1); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                                        <div class="tech-font"
+                                            style="color: var(--tech-blue); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                                            收款地址 (BEP20)
+                                        </div>
+                                        <div class="tech-font"
+                                            style="color: var(--tech-text); font-size: 0.8rem; word-break: break-all; background: rgba(17, 17, 42, 0.5); padding: 0.5rem; border-radius: 4px; margin-bottom: 0.5rem;">
+                                            0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b7
+                                        </div>
+                                        <button class="tech-btn tech-font"
+                                            style="font-size: 0.8rem; padding: 0.5rem 1rem;"
+                                            onclick="copyAddress('0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b7')">
+                                            <i class="fas fa-copy"></i> 复制地址
+                                        </button>
+                                    </div>
+                                    <div style="background: rgba(0, 243, 255, 0.1); border-radius: 8px; padding: 1rem;">
+                                        <div class="tech-font"
+                                            style="color: var(--tech-blue); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                                            收款二维码
+                                        </div>
+                                        <div
+                                            style="background: white; padding: 1rem; border-radius: 8px; display: inline-block; margin-bottom: 0.5rem;">
+                                            <div
+                                                style="width: 120px; height: 120px; background: linear-gradient(45deg, #f3ba2f, #f7931a); display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                                                <i class="fab fa-bitcoin" style="font-size: 3rem; color: white;"></i>
+                                            </div>
+                                        </div>
+                                        <div class="tech-font"
+                                            style="color: var(--tech-text-secondary); font-size: 0.8rem;">
+                                            扫描二维码支付USDT
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TRX通道 -->
+                            <div class="tech-panel" style="border: 1px solid var(--tech-blue);">
+                                <h4 class="tech-font"
+                                    style="text-align: center; color: var(--tech-blue); margin-bottom: 1rem;">
+                                    <i class="fas fa-bolt"></i> TRX通道
+                                </h4>
+                                <div style="text-align: center; margin-bottom: 1rem;">
+                                    <div
+                                        style="background: rgba(0, 243, 255, 0.1); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                                        <div class="tech-font"
+                                            style="color: var(--tech-blue); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                                            收款地址 (TRC20)
+                                        </div>
+                                        <div class="tech-font"
+                                            style="color: var(--tech-text); font-size: 0.8rem; word-break: break-all; background: rgba(17, 17, 42, 0.5); padding: 0.5rem; border-radius: 4px; margin-bottom: 0.5rem;">
+                                            TQn9Y2khDD95J42FQtQTdwVrEf9C5Kj3Lk
+                                        </div>
+                                        <button class="tech-btn tech-font"
+                                            style="font-size: 0.8rem; padding: 0.5rem 1rem;"
+                                            onclick="copyAddress('TQn9Y2khDD95J42FQtQTdwVrEf9C5Kj3Lk')">
+                                            <i class="fas fa-copy"></i> 复制地址
+                                        </button>
+                                    </div>
+                                    <div style="background: rgba(0, 243, 255, 0.1); border-radius: 8px; padding: 1rem;">
+                                        <div class="tech-font"
+                                            style="color: var(--tech-blue); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                                            收款二维码
+                                        </div>
+                                        <div
+                                            style="background: white; padding: 1rem; border-radius: 8px; display: inline-block; margin-bottom: 0.5rem;">
+                                            <div
+                                                style="width: 120px; height: 120px; background: linear-gradient(45deg, #ff6b35, #f7931a); display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                                                <i class="fas fa-bolt" style="font-size: 3rem; color: white;"></i>
+                                            </div>
+                                        </div>
+                                        <div class="tech-font"
+                                            style="color: var(--tech-text-secondary); font-size: 0.8rem;">
+                                            扫描二维码支付USDT
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 支付说明 -->
+                        <div
+                            style="background: rgba(255, 193, 7, 0.1); border: 1px solid var(--tech-warning); border-radius: 8px; padding: 1rem; margin-top: 1rem;">
+                            <h4 class="tech-font" style="color: var(--tech-warning); margin-bottom: 1rem;">
+                                <i class="fas fa-info-circle"></i> 支付说明
+                            </h4>
+                            <div style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                <p style="margin-bottom: 0.5rem;"><strong>会员费用：</strong> 99 USDT/月</p>
+                                <p style="margin-bottom: 0.5rem;"><strong>支付方式：</strong> 支持BNB (BEP20) 和 TRX
+                                    (TRC20)
+                                    通道
+                                </p>
+                                <p style="margin-bottom: 0.5rem;"><strong>确认时间：</strong> BNB约1-3分钟，TRX约1-5分钟
+                                </p>
+                                <p style="margin-bottom: 0.5rem;"><strong>注意事项：</strong> 请确保选择正确的网络，避免资金丢失
+                                </p>
+                                <p><strong>客服支持：</strong> 支付后请联系客服确认到账</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 风险控制模块 -->
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-shield-alt"></i> 风险控制
+                        </h3>
+
+                        <!-- 免责声明 -->
+                        <div style="margin-bottom: 2rem;">
+                            <h4 class="tech-font" style="color: var(--tech-warning); margin-bottom: 1rem;">
+                                <i class="fas fa-exclamation-triangle"></i> 免责声明
+                            </h4>
+                            <div
+                                style="background: rgba(255, 193, 7, 0.1); border: 1px solid var(--tech-warning); border-radius: 8px; padding: 1rem; color: var(--tech-text-secondary);">
+                                <p style="margin-bottom: 0.5rem;">⚠️ 本系统提供的预测结果仅供参考，不构成投资建议。</p>
+                                <p style="margin-bottom: 0.5rem;">⚠️ 加密货币市场具有高风险，投资需谨慎。</p>
+                                <p style="margin-bottom: 0.5rem;">⚠️ 用户应自行承担投资风险，本平台不承担任何损失责任。</p>
+                                <p>⚠️ 请理性投资，不要投入超出承受能力的资金。</p>
+                            </div>
+                        </div>
+
+                        <!-- 预测准确率统计 -->
+                        <div style="margin-bottom: 2rem;">
+                            <h4 class="tech-font" style="color: var(--tech-blue); margin-bottom: 1rem;">
+                                <i class="fas fa-chart-line"></i> 预测准确率统计
+                            </h4>
+                            <div
+                                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                                <div class="accuracy-card">
+                                    <div class="accuracy-header tech-font">1分钟预测</div>
+                                    <div class="accuracy-value" id="acc1m">78.5%</div>
+                                    <div class="accuracy-trend">↗ +2.3%</div>
+                                </div>
+                                <div class="accuracy-card">
+                                    <div class="accuracy-header tech-font">5分钟预测</div>
+                                    <div class="accuracy-value" id="acc5m">82.1%</div>
+                                    <div class="accuracy-trend">↗ +1.8%</div>
+                                </div>
+                                <div class="accuracy-card">
+                                    <div class="accuracy-header tech-font">15分钟预测</div>
+                                    <div class="accuracy-value" id="acc15m">85.7%</div>
+                                    <div class="accuracy-trend">↗ +3.2%</div>
+                                </div>
+                                <div class="accuracy-card">
+                                    <div class="accuracy-header tech-font">1小时预测</div>
+                                    <div class="accuracy-value" id="acc1h">79.3%</div>
+                                    <div class="accuracy-trend">↘ -0.5%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 风险提示 -->
+                        <div>
+                            <h4 class="tech-font" style="color: var(--tech-danger); margin-bottom: 1rem;">
+                                <i class="fas fa-exclamation-circle"></i> 风险提示
+                            </h4>
+                            <div
+                                style="background: rgba(220, 53, 69, 0.1); border: 1px solid var(--tech-danger); border-radius: 8px; padding: 1rem;">
+                                <div style="margin-bottom: 1rem;">
+                                    <h5 class="tech-font" style="color: var(--tech-danger); margin-bottom: 0.5rem;">
+                                        市场风险
+                                    </h5>
+                                    <p style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                        加密货币价格波动剧烈，24小时内可能出现大幅涨跌。</p>
+                                </div>
+                                <div style="margin-bottom: 1rem;">
+                                    <h5 class="tech-font" style="color: var(--tech-danger); margin-bottom: 0.5rem;">
+                                        技术风险
+                                    </h5>
+                                    <p style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                        AI预测模型基于历史数据，无法保证未来准确性。
+                                    </p>
+                                </div>
+                                <div>
+                                    <h5 class="tech-font" style="color: var(--tech-danger); margin-bottom: 0.5rem;">
+                                        操作风险
+                                    </h5>
+                                    <p style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                        请确保交易操作正确，避免误操作造成损失。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 智能复投系统页面 -->
+            </div>
+        </div>
+        </div>
+
+        <!-- 底部工具栏 -->
+        <nav class="bottom-toolbar">
+            <div class="bottom-toolbar-container">
+                <div class="bottom-toolbar-item" id="toolbarDashboardBtn">
+                    <i class="fas fa-tachometer-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">仪表盘</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarPredictionBtn">
+                    <i class="fas fa-robot bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">AI预测</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMarketBtn">
+                    <i class="fas fa-chart-bar bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">市场</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMembershipBtn">
+                    <i class="fas fa-gem bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">会员</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarTradingBtn">
+                    <i class="font-awesome fa-exchange-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">交易</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMoreBtn">
+                    <i class="fas fa-ellipsis-h bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">更多</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 共享脚本文件 -->
+        <script src="../scripts.js"></script>
+    </body>
+
+</html>

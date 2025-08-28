@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+        <title>市场 - 永续合约预测系统</title>
+
+        <!-- CSS框架 -->
+        <link href="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+        <!-- Chart.js 图表库 -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!-- CryptoJS 加密库 -->
+        <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.1.1/crypto-js.min.js"></script>
+
+        <!-- 添加favicon -->
+        <link rel="icon" type="image/x-icon"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+
+        <!-- 共享样式文件 -->
+        <link rel="stylesheet" href="../styles.css">
+        <!-- 扫描特效样式 -->
+        <link rel="stylesheet" href="scan-effect.css">
+        <!-- 增强版扫描特效样式 -->
+        <link rel="stylesheet" href="scan-effect-enhanced.css">
+
+        <!-- 增强版霓虹发光效果样式 -->
+        <link rel="stylesheet" href="enhanced-glow-effects.css">
+
+        <!-- 底部工具栏修复样式 -->
+        <link rel="stylesheet" href="bottom-toolbar-fix.css">
+
+        <!-- 内联样式 - 修复底部工具栏定位 -->
+        <style>
+            /* 修复底部工具栏定位 */
+            .bottom-toolbar {
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                background: rgba(0, 0, 0, 0.9) !important;
+                border-top: 1px solid rgba(0, 243, 255, 0.3) !important;
+                z-index: 1000 !important;
+                backdrop-filter: blur(10px);
+            }
+
+            /* 确保底部工具栏容器样式正确 */
+            .bottom-toolbar-container {
+                display: flex !important;
+                justify-content: space-around !important;
+                align-items: center !important;
+                padding: 0.5rem !important;
+            }
+
+            /* 确保底部工具栏项目样式正确 */
+            .bottom-toolbar-item {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                gap: 0.25rem !important;
+                padding: 0.5rem !important;
+                cursor: pointer !important;
+                transition: all 0.3s ease !important;
+                border-radius: 8px !important;
+                min-width: 60px !important;
+            }
+
+            .bottom-toolbar-item:hover {
+                background: rgba(0, 243, 255, 0.1) !important;
+                transform: translateY(-2px) !important;
+            }
+
+            .bottom-toolbar-item.active {
+                background: rgba(0, 243, 255, 0.2) !important;
+                color: var(--tech-blue) !important;
+            }
+
+            .bottom-toolbar-icon {
+                font-size: 1.2rem !important;
+                color: var(--tech-text-secondary) !important;
+            }
+
+            .bottom-toolbar-item:hover .bottom-toolbar-icon,
+            .bottom-toolbar-item.active .bottom-toolbar-icon {
+                color: var(--tech-blue) !important;
+            }
+
+            .bottom-toolbar-label {
+                font-size: 0.7rem !important;
+                color: var(--tech-text-secondary) !important;
+                text-align: center !important;
+            }
+
+            .bottom-toolbar-item:hover .bottom-toolbar-label,
+            .bottom-toolbar-item.active .bottom-toolbar-label {
+                color: var(--tech-blue) !important;
+            }
+
+            /* 为页面内容添加底部padding，避免被底部工具栏遮挡 */
+            .page-container {
+                padding-bottom: 5rem !important;
+            }
+
+            .container {
+                padding-bottom: 5rem !important;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="page-container">
+            <div class="container">
+                <div class="header-section">
+                    <h1>市场</h1>
+                    <p>永续合约预测系统 - 市场</p>
+                </div>
+
+                <div id="mainContent">
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-chart-bar"></i> 市场数据分析
+                        </h3>
+                        <div class="control-panel">
+                            <div class="control-group">
+                                <label class="control-label tech-font">市场指数</label>
+                                <select id="marketIndex" class="form-input tech-font">
+                                    <option value="fear_greed">恐慌贪婪指数</option>
+                                    <option value="volatility">波动率指数</option>
+                                    <option value="volume">成交量分析</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">时间范围</label>
+                                <select id="marketTimeRange" class="form-input tech-font">
+                                    <option value="24h">24小时</option>
+                                    <option value="7d">7天</option>
+                                    <option value="30d">30天</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label tech-font">刷新数据</label>
+                                <button id="refreshMarketBtn" class="tech-btn tech-font">
+                                    <i class="fas fa-sync-alt"></i> 刷新
+                                </button>
+                            </div>
+                        </div>
+                        <div id="marketDataResult" class="prediction-result tech-font">
+                            市场数据加载中...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 会员中心页面 -->
+            </div>
+        </div>
+        </div>
+
+        <!-- 底部工具栏 -->
+        <nav class="bottom-toolbar">
+            <div class="bottom-toolbar-container">
+                <div class="bottom-toolbar-item" id="toolbarDashboardBtn">
+                    <i class="fas fa-tachometer-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">仪表盘</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarPredictionBtn">
+                    <i class="fas fa-robot bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">AI预测</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMarketBtn">
+                    <i class="fas fa-chart-bar bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">市场</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMembershipBtn">
+                    <i class="fas fa-gem bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">会员</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarTradingBtn">
+                    <i class="font-awesome fa-exchange-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">交易</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMoreBtn">
+                    <i class="fas fa-ellipsis-h bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">更多</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 共享脚本文件 -->
+        <script src="../scripts.js"></script>
+    </body>
+
+</html>

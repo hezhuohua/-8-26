@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+        <title>充值 - 永续合约预测系统</title>
+
+        <!-- CSS框架 -->
+        <link href="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+        <!-- Chart.js 图表库 -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!-- CryptoJS 加密库 -->
+        <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.1.1/crypto-js.min.js"></script>
+
+        <!-- 添加favicon -->
+        <link rel="icon" type="image/x-icon"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+
+        <!-- 共享样式文件 -->
+        <link rel="stylesheet" href="../styles.css">
+        <!-- 底部工具栏定位修复 -->
+        <link rel="stylesheet" href="bottom-toolbar-fix.css">
+
+        <!-- 增强版霓虹发光效果样式 -->
+        <link rel="stylesheet" href="enhanced-glow-effects.css">
+    </head>
+
+    <body>
+        <div class="page-container">
+            <div class="container">
+                <div class="header-section">
+                    <h1>充值</h1>
+                    <p>永续合约预测系统 - 充值</p>
+                </div>
+
+                <div id="mainContent">
+                    <div class="tech-panel glow">
+                        <h3 class="tech-font" style="text-align: center; margin: 1rem 0; color: var(--tech-blue);">
+                            <i class="fas fa-wallet"></i> 入金通道
+                        </h3>
+                        <p style="text-align: center; color: var(--tech-text-secondary); margin-bottom: 2rem;">
+                            支持USDT入金，选择BNB或TRX通道进行充值
+                        </p>
+                    </div>
+
+                    <!-- 账户余额 -->
+                    <div class="tech-panel glow">
+                        <h4 class="tech-font" style="color: var(--tech-blue); margin-bottom: 1rem;">
+                            <i class="fas fa-coins"></i> 账户余额
+                        </h4>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; padding: 1rem;">
+                            <div class="accuracy-card">
+                                <div class="accuracy-header tech-font">USDT余额</div>
+                                <div class="accuracy-value" id="usdtBalance">$0.00</div>
+                                <div class="accuracy-trend">可交易余额</div>
+                            </div>
+                            <div class="accuracy-card">
+                                <div class="accuracy-header tech-font">冻结余额</div>
+                                <div class="accuracy-value" id="frozenBalance">$0.00</div>
+                                <div class="accuracy-trend">冻结中</div>
+                            </div>
+                            <div class="accuracy-card">
+                                <div class="accuracy-header tech-font">总资产</div>
+                                <div class="accuracy-value" id="totalBalance">$0.00</div>
+                                <div class="accuracy-trend">账户总值</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 入金通道选择 -->
+                    <div class="tech-panel glow">
+                        <h4 class="tech-font" style="color: var(--tech-blue); margin-bottom: 1rem;">
+                            <i class="fas fa-exchange-alt"></i> 选择入金通道
+                        </h4>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; padding: 1rem;">
+                            <!-- BNB通道 -->
+                            <div class="tech-panel" style="border: 1px solid var(--tech-blue); cursor: pointer;"
+                                onclick="selectChannel('bnb')">
+                                <h4 class="tech-font"
+                                    style="text-align: center; color: var(--tech-blue); margin-bottom: 1rem;">
+                                    <i class="fab fa-bitcoin"></i> BNB通道 (BEP20)
+                                </h4>
+                                <div style="text-align: center; margin-bottom: 1rem;">
+                                    <div
+                                        style="background: linear-gradient(45deg, #f3ba2f, #f7931a); padding: 2rem; border-radius: 8px; margin-bottom: 1rem;">
+                                        <i class="fab fa-bitcoin" style="font-size: 4rem; color: white;"></i>
+                                    </div>
+                                    <div class="tech-font"
+                                        style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                        <p style="margin-bottom: 0.5rem;"><strong>网络：</strong> Binance Smart
+                                            Chain
+                                        </p>
+                                        <p style="margin-bottom: 0.5rem;"><strong>确认时间：</strong> 1-3分钟</p>
+                                        <p style="margin-bottom: 0.5rem;"><strong>手续费：</strong> 较低</p>
+                                        <p><strong>推荐指数：</strong> ⭐⭐⭐⭐⭐</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TRX通道 -->
+                            <div class="tech-panel" style="border: 1px solid var(--tech-blue); cursor: pointer;"
+                                onclick="selectChannel('trx')">
+                                <h4 class="tech-font"
+                                    style="text-align: center; color: var(--tech-blue); margin-bottom: 1rem;">
+                                    <i class="fas fa-bolt"></i> TRX通道 (TRC20)
+                                </h4>
+                                <div style="text-align: center; margin-bottom: 1rem;">
+                                    <div
+                                        style="background: linear-gradient(45deg, #ff6b35, #f7931a); padding: 2rem; border-radius: 8px; margin-bottom: 1rem;">
+                                        <i class="fas fa-bolt" style="font-size: 4rem; color: white;"></i>
+                                    </div>
+                                    <div class="tech-font"
+                                        style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                        <p style="margin-bottom: 0.5rem;"><strong>网络：</strong> TRON Network
+                                        </p>
+                                        <p style="margin-bottom: 0.5rem;"><strong>确认时间：</strong> 1-5分钟</p>
+                                        <p style="margin-bottom: 0.5rem;"><strong>手续费：</strong> 最低</p>
+                                        <p><strong>推荐指数：</strong> ⭐⭐⭐⭐⭐</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 入金地址显示 -->
+                    <div id="depositAddressPanel" class="tech-panel glow" style="display: none;">
+                        <h4 class="tech-font" style="color: var(--tech-blue); margin-bottom: 1rem;">
+                            <i class="fas fa-qrcode"></i> 入金地址
+                        </h4>
+                        <div style="text-align: center; padding: 2rem;">
+                            <div
+                                style="background: rgba(0, 243, 255, 0.1); border-radius: 8px; padding: 2rem; margin-bottom: 2rem;">
+                                <div class="tech-font"
+                                    style="color: var(--tech-blue); font-size: 1.1rem; margin-bottom: 1rem;">
+                                    收款地址 (<span id="networkType">BEP20</span>)
+                                </div>
+                                <div class="tech-font"
+                                    style="color: var(--tech-text); font-size: 1rem; word-break: break-all; background: rgba(17, 17, 42, 0.5); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                                    <span id="depositAddress">0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b7</span>
+                                </div>
+                                <button class="tech-btn tech-font" style="margin: 0.5rem;"
+                                    onclick="copyDepositAddress()">
+                                    <i class="fas fa-copy"></i> 复制地址
+                                </button>
+                            </div>
+
+                            <div style="background: rgba(0, 243, 255, 0.1); border-radius: 8px; padding: 2rem;">
+                                <div class="tech-font"
+                                    style="color: var(--tech-blue); font-size: 1.1rem; margin-bottom: 1rem;">
+                                    收款二维码
+                                </div>
+                                <div
+                                    style="background: white; padding: 2rem; border-radius: 8px; display: inline-block; margin-bottom: 1rem;">
+                                    <div id="qrCode"
+                                        style="width: 200px; height: 200px; background: linear-gradient(45deg, #f3ba2f, #f7931a); display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                                        <i class="fab fa-bitcoin" style="font-size: 5rem; color: white;"></i>
+                                    </div>
+                                </div>
+                                <div class="tech-font" style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                    扫描二维码或复制地址进行USDT充值
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 入金说明 -->
+                        <div
+                            style="background: rgba(255, 193, 7, 0.1); border: 1px solid var(--tech-warning); border-radius: 8px; padding: 1rem; margin-top: 1rem;">
+                            <h4 class="tech-font" style="color: var(--tech-warning); margin-bottom: 1rem;">
+                                <i class="fas fa-exclamation-triangle"></i> 入金说明
+                            </h4>
+                            <div style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                                <p style="margin-bottom: 0.5rem;"><strong>最小入金：</strong> 10 USDT</p>
+                                <p style="margin-bottom: 0.5rem;"><strong>网络确认：</strong> <span
+                                        id="confirmTime">1-3分钟</span>
+                                </p>
+                                <p style="margin-bottom: 0.5rem;"><strong>注意事项：</strong> 请确保选择正确的网络，避免资金丢失
+                                </p>
+                                <p style="margin-bottom: 0.5rem;"><strong>到账时间：</strong> 网络确认后自动到账</p>
+                                <p><strong>客服支持：</strong> 如有问题请联系在线客服</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 入金记录 -->
+                    <div class="tech-panel glow">
+                        <h4 class="tech-font" style="color: var(--tech-blue); margin-bottom: 1rem;">
+                            <i class="fas fa-history"></i> 入金记录
+                        </h4>
+                        <div style="padding: 1rem;">
+                            <div id="depositRecords"
+                                style="text-align: center; color: var(--tech-text-secondary); padding: 2rem;">
+                                <i class="fas fa-history"
+                                    style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                                <p>暂无入金记录</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 出金通道 -->
+                    <div class="tech-panel glow">
+                        <h4 class="tech-font" style="color: var(--tech-blue); margin-bottom: 1rem;">
+                            <i class="fas fa-sign-out-alt"></i> 出金通道
+                        </h4>
+                        <p style="text-align: center; color: var(--tech-text-secondary); margin-bottom: 2rem;">
+                            支持USDT出金，选择BNB或TRX通道进行提现
+                        </p>
+                    </div>
+
+                    <!-- 出金表单 -->
+                    <div class="tech-panel glow">
+                        <h4 class="tech-font" style="color: var(--tech-blue); margin-bottom: 1rem;">
+                            <i class="fas fa-credit-card"></i> 出金申请
+                        </h4>
+                        <div style="padding: 1rem;">
+                            <div class="form-group">
+                                <label class="form-label tech-font">
+                                    <i class="fas fa-exchange-alt"></i> 出金通道
+                                </label>
+                                <select id="withdrawChannel" class="form-input tech-font"
+                                    onchange="updateWithdrawInfo()">
+                                    <option value="">请选择出金通道</option>
+                                    <option value="bnb">BNB通道 (BEP20)</option>
+                                    <option value="trx">TRX通道 (TRC20)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label tech-font">
+                                    <i class="fas fa-wallet"></i> 出金地址
+                                </label>
+                                <input type="text" id="withdrawAddress" class="form-input tech-font"
+                                    placeholder="请输入出金地址">
+                                <div class="form-error" id="withdrawAddressError"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label tech-font">
+                                    <i class="fas fa-dollar-sign"></i> 出金金额
+                                </label>
+                                <input type="number" id="withdrawAmount" class="form-input tech-font"
+                                    placeholder="请输入出金金额" min="10" step="0.01">
+                                <div class="form-error" id="withdrawAmountError"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label tech-font">
+                                    <i class="fas fa-shield-alt"></i> 安全验证
+                                </label>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <input type="text" id="withdrawSmsCode" class="form-input tech-font"
+                                        placeholder="请输入验证码" style="flex: 1;">
+                                    <button id="sendWithdrawSmsBtn" class="tech-btn tech-font"
+                                        style="white-space: nowrap;">
+                                        <i class="fas fa-paper-plane"></i> 发送验证码
+                                    </button>
+                                </div>
+                                <div class="form-error" id="withdrawSmsError"></div>
+                            </div>
+
+                            <div style="text-align: center; margin: 1.5rem 0;">
+                                <button id="submitWithdrawBtn" class="tech-btn tech-font"
+                                    style="width: 100%; padding: 1rem;">
+                                    <i class="fas fa-paper-plane"></i> 提交出金申请
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 出金费用说明 -->
+                    <div class="tech-panel glow">
+                        <h4 class="tech-font" style="color: var(--tech-blue); margin-bottom: 1rem;">
+                            <i class="fas fa-info-circle"></i> 出金费用说明
+                        </h4>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; padding: 1rem;">
+                            <div class="indicator-card">
+                                <div class="indicator-header tech-font">
+                                    <i class="fab fa-bitcoin"></i> BNB通道 (BEP20)
+                                </div>
+                                <div class="indicator-value" id="bnbFee">$2.00</div>
+                                <div class="indicator-status" id="bnbFeeStatus">固定费用</div>
+                            </div>
+                            <div class="indicator-card">
+                                <div class="indicator-header tech-font">
+                                    <i class="fas fa-bolt"></i> TRX通道 (TRC20)
+                                </div>
+                                <div class="indicator-value" id="trxFee">$1.00</div>
+                                <div class="indicator-status" id="trxFeeStatus">固定费用</div>
+                            </div>
+                            <div class="indicator-card">
+                                <div class="indicator-header tech-font">
+                                    <i class="fas fa-clock"></i> 处理时间
+                                </div>
+                                <div class="indicator-value" id="processTime">5-30分钟</div>
+                                <div class="indicator-status" id="processStatus">自动处理</div>
+                            </div>
+                            <div class="indicator-card">
+                                <div class="indicator-header tech-font">
+                                    <i class="fas fa-shield-alt"></i> 安全等级
+                                </div>
+                                <div class="indicator-value" id="securityLevel">高级</div>
+                                <div class="indicator-status" id="securityStatus">多重验证</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 出金记录 -->
+                    <div class="tech-panel glow">
+                        <h4 class="tech-font" style="color: var(--tech-blue); margin-bottom: 1rem;">
+                            <i class="fas fa-list-alt"></i> 出金记录
+                        </h4>
+                        <div style="padding: 1rem;">
+                            <div id="withdrawRecords"
+                                style="text-align: center; color: var(--tech-text-secondary); padding: 2rem;">
+                                <i class="fas fa-list-alt"
+                                    style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                                <p>暂无出金记录</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 出金说明 -->
+                    <div
+                        style="background: rgba(255, 193, 7, 0.1); border: 1px solid var(--tech-warning); border-radius: 8px; padding: 1rem; margin-top: 1rem;">
+                        <h4 class="tech-font" style="color: var(--tech-warning); margin-bottom: 1rem;">
+                            <i class="fas fa-exclamation-triangle"></i> 出金说明
+                        </h4>
+                        <div style="color: var(--tech-text-secondary); font-size: 0.9rem;">
+                            <p style="margin-bottom: 0.5rem;"><strong>最小出金：</strong> 10 USDT</p>
+                            <p style="margin-bottom: 0.5rem;"><strong>最大出金：</strong> 50,000 USDT/日</p>
+                            <p style="margin-bottom: 0.5rem;"><strong>处理时间：</strong> 5-30分钟（自动处理）</p>
+                            <p style="margin-bottom: 0.5rem;"><strong>安全验证：</strong> 需要短信验证码确认</p>
+                            <p style="margin-bottom: 0.5rem;"><strong>注意事项：</strong> 请确保出金地址正确，避免资金丢失</p>
+                            <p><strong>客服支持：</strong> 如有问题请联系在线客服</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分润平台页面 -->
+            </div>
+        </div>
+        </div>
+
+        <!-- 底部工具栏 -->
+        <nav class="bottom-toolbar">
+            <div class="bottom-toolbar-container">
+                <div class="bottom-toolbar-item" id="toolbarDashboardBtn">
+                    <i class="fas fa-tachometer-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">仪表盘</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarPredictionBtn">
+                    <i class="fas fa-robot bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">AI预测</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMarketBtn">
+                    <i class="fas fa-chart-bar bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">市场</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMembershipBtn">
+                    <i class="fas fa-gem bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">会员</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarTradingBtn">
+                    <i class="font-awesome fa-exchange-alt bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">交易</span>
+                </div>
+                <div class="bottom-toolbar-item" id="toolbarMoreBtn">
+                    <i class="fas fa-ellipsis-h bottom-toolbar-icon"></i>
+                    <span class="bottom-toolbar-label">更多</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 共享脚本文件 -->
+        <script src="../scripts.js"></script>
+    </body>
+
+</html>
